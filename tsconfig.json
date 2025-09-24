@@ -1,0 +1,17 @@
+{
+  "files": [],
+  "references": [],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@acme/types": ["packages/types/src"],
+      "@acme/api-client": ["packages/api-client/src"]
+    }
+  }
+}
