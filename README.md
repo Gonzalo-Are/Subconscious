@@ -32,11 +32,12 @@ Help people avoid surprise renewals and price increases, gain insight into their
 
 
 ## Technologies Used
-- [Ionic](https://ionicframework.com/) or [Tauri](https://tauri.app/) or [Flutter](https://flutter.dev/)
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/)
-- [OpenAI](https://openai.com/)
-- [SQLite or SQLCipher](https://www.zetetic.net/sqlcipher/)
-- [ONNX](https://onnxruntime.ai/) or [LiteRT](https://ai.google.dev/edge/litert)
+- [pnpm Workspaces](https://pnpm.io/workspaces) for monorepo management
+- [Turborepo](https://turbo.build/repo) for task orchestration
+- [TypeScript](https://www.typescriptlang.org/)
+- **Mobile app**: [Expo](https://expo.dev/) (Expo Router), [React Native](https://reactnative.dev/), [React](https://react.dev/), [React Navigation](https://reactnavigation.org/)
+- **API**: [Cloudflare Workers](https://developers.cloudflare.com/workers/), [Wrangler](https://developers.cloudflare.com/workers/wrangler/), [Hono](https://hono.dev/), [Zod](https://zod.dev/)
+- **Tooling**: [ESLint](https://eslint.org/), [Prettier](https://prettier.io/)
 
 
 ## Features
@@ -65,7 +66,48 @@ Coming soon...
 
 
 ## Setup
-Coming soon...
+### Prerequisites
+- **Node.js** 18+ (LTS recommended)
+- **pnpm** installed globally (`npm i -g pnpm`)
+- For API development: a Cloudflare account and `wrangler` login
+- For mobile development:
+  - Expo Go app installed on device
+  - Android: Android Studio + Android SDK (Windows/Linux/macOS)
+  - iOS: Xcode (macOS only)
+
+### Install
+```bash
+pnpm install
+```
+
+### Run (all apps)
+Start API and mobile app in parallel:
+```bash
+pnpm run dev
+```
+
+### Run (individually)
+- API (Cloudflare Workers via Wrangler):
+```bash
+pnpm --filter api dev
+```
+  - First time only, you may need to authenticate:
+```bash
+pnpm --filter api exec wrangler login
+```
+
+- Mobile (Expo):
+```bash
+pnpm --filter mobile dev
+```
+  - Or open directly on a platform:
+```bash
+pnpm --filter mobile run android
+pnpm --filter mobile run ios
+pnpm --filter mobile run web
+```
+
+Expo will print a QR code; you can use the Expo Go app to open it on device.
 
 
 ## Usage
