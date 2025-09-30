@@ -1,0 +1,14 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "fronterior.biome-monorepo",
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit"
+  },
+  "[git-commit]": {
+    "editor.rulers": [100, 72],
+    "editor.wordWrap": "off"
+  },
+  "git.inputValidation": true,
+  "git.inputValidationSubjectLength": 100,
+  "git.inputValidationLength": 72
+}
