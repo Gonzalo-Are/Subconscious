@@ -1,32 +1,52 @@
 import { StyleSheet, TextInput, TouchableOpacity } from "react-native";
 
-import { Text, View } from "@/components/Themed";
+import { Text, View, useTheme } from "@/components/Themed";
 
 export default function HomeScreen() {
+  const { colors, tokens } = useTheme();
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Home</Text>
 
       <TextInput
-        style={styles.input}
+        style={[
+          styles.input,
+          {
+            borderColor: colors.border,
+            color: colors.text,
+          },
+        ]}
         placeholder="Search or type subscription name"
-        placeholderTextColor="#888"
+        placeholderTextColor={colors.textMuted}
       />
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>New Subscription</Text>
-        <TextInput style={styles.field} placeholder="Name (e.g., Spotify)" />
         <TextInput
-          style={styles.field}
+          style={[styles.field, { borderColor: colors.border, color: colors.text }]}
+          placeholder="Name (e.g., Spotify)"
+          placeholderTextColor={colors.textMuted}
+        />
+        <TextInput
+          style={[styles.field, { borderColor: colors.border, color: colors.text }]}
           placeholder="Amount (e.g., 9.99)"
           keyboardType="decimal-pad"
+          placeholderTextColor={colors.textMuted}
         />
-        <TextInput style={styles.field} placeholder="Occurrence (e.g., Monthly)" />
-        <TextInput style={styles.field} placeholder="Last charge date (YYYY-MM-DD)" />
+        <TextInput
+          style={[styles.field, { borderColor: colors.border, color: colors.text }]}
+          placeholder="Occurrence (e.g., Monthly)"
+          placeholderTextColor={colors.textMuted}
+        />
+        <TextInput
+          style={[styles.field, { borderColor: colors.border, color: colors.text }]}
+          placeholder="Last charge date (YYYY-MM-DD)"
+          placeholderTextColor={colors.textMuted}
+        />
       </View>
 
-      <TouchableOpacity style={styles.button}>
-        <Text style={styles.buttonText}>Add Subscription</Text>
+      <TouchableOpacity style={[styles.button, { backgroundColor: colors.primary }]}>
+        <Text style={[styles.buttonText, { color: colors.primaryOn }]}>Add Subscription</Text>
       </TouchableOpacity>
     </View>
   );
@@ -37,14 +57,12 @@ const styles = StyleSheet.create({
   header: { fontSize: 22, fontWeight: "600" },
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   card: {
     borderWidth: 1,
-    borderColor: "#ddd",
     borderRadius: 12,
     padding: 12,
     gap: 8,
@@ -52,17 +70,15 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 16, fontWeight: "500", marginBottom: 4 },
   field: {
     borderWidth: 1,
-    borderColor: "#e0e0e0",
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
   button: {
-    backgroundColor: "#2563eb",
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: "center",
     marginTop: 4,
   },
-  buttonText: { color: "#fff", fontWeight: "600" },
+  buttonText: { fontWeight: "600" },
 });

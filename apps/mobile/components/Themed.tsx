@@ -6,6 +6,7 @@
 import { Text as DefaultText, View as DefaultView } from "react-native";
 
 import Colors from "@/constants/Colors";
+import { tokens } from "@/constants/theme";
 import { useColorScheme } from "./useColorScheme";
 
 type ThemeProps = {
@@ -28,6 +29,12 @@ export function useThemeColor(
   }
 
   return Colors[theme][colorName];
+}
+
+export function useTheme() {
+  const scheme = useColorScheme() ?? "light";
+  const colors = Colors[scheme];
+  return { scheme, colors, tokens };
 }
 
 export function Text(props: TextProps) {
