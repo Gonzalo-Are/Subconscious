@@ -22,6 +22,15 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        tabBarInactiveTintColor: Colors[colorScheme ?? "light"].tabIconDefault,
+        tabBarStyle: {
+          backgroundColor: Colors[colorScheme ?? "light"].surface,
+          borderTopColor: Colors[colorScheme ?? "light"].border,
+        },
+        headerStyle: {
+          backgroundColor: Colors[colorScheme ?? "light"].surface,
+        },
+        headerTintColor: Colors[colorScheme ?? "light"].text,
         // Disable the static render of the header on web
         // to prevent a hydration error in React Navigation v6.
         headerShown: useClientOnlyValue(false, true),

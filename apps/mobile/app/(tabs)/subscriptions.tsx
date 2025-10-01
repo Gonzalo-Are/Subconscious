@@ -1,6 +1,6 @@
 import { FlatList, StyleSheet, TouchableOpacity } from "react-native";
 
-import { Text, View } from "@/components/Themed";
+import { Text, View, useTheme } from "@/components/Themed";
 
 type Item = { id: string; name: string; amount: string };
 
@@ -11,6 +11,7 @@ const DATA: Item[] = [
 ];
 
 export default function SubscriptionsScreen() {
+  const { colors } = useTheme();
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Subscriptions</Text>
@@ -19,15 +20,15 @@ export default function SubscriptionsScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ gap: 8 }}
         renderItem={({ item }) => (
-          <View style={styles.row}>
+          <View style={[styles.row, { borderColor: colors.border }]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.amount}>{item.amount}</Text>
+              <Text style={[styles.amount, { color: colors.textMuted }]}>{item.amount}</Text>
             </View>
-            <TouchableOpacity style={[styles.action, { backgroundColor: "#eab308" }]}>
+            <TouchableOpacity style={[styles.action, { backgroundColor: colors.warning }]}>
               <Text style={styles.actionText}>Edit</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.action, { backgroundColor: "#ef4444" }]}>
+            <TouchableOpacity style={[styles.action, { backgroundColor: colors.danger }]}>
               <Text style={styles.actionText}>Remove</Text>
             </TouchableOpacity>
           </View>
@@ -44,13 +45,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#ddd",
     borderRadius: 12,
     padding: 12,
     gap: 8,
   },
   name: { fontSize: 16, fontWeight: "500" },
-  amount: { color: "#666" },
+  amount: {},
   action: {
     paddingVertical: 8,
     paddingHorizontal: 12,

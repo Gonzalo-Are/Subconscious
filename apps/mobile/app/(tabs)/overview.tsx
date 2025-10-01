@@ -1,8 +1,9 @@
 import { View as RNView, StyleSheet } from "react-native";
 
-import { Text, View } from "@/components/Themed";
+import { Text, View, useTheme } from "@/components/Themed";
 
 export default function OverviewScreen() {
+  const { colors } = useTheme();
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Overview</Text>
@@ -10,7 +11,9 @@ export default function OverviewScreen() {
       <View style={styles.card}>
         <Text style={styles.cardTitle}>This Month</Text>
         <RNView style={styles.progressTrack}>
-          <RNView style={[styles.progressFill, { width: "45%" }]} />
+          <RNView
+            style={[styles.progressFill, { width: "45%", backgroundColor: colors.primary }]}
+          />
         </RNView>
         <Text>$450 / $1,000 budget</Text>
       </View>
@@ -35,7 +38,6 @@ const styles = StyleSheet.create({
   header: { fontSize: 22, fontWeight: "600" },
   card: {
     borderWidth: 1,
-    borderColor: "#ddd",
     borderRadius: 12,
     padding: 12,
     gap: 6,
@@ -43,12 +45,10 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 16, fontWeight: "500" },
   progressTrack: {
     height: 12,
-    backgroundColor: "#eee",
     borderRadius: 999,
     overflow: "hidden",
   },
   progressFill: {
     height: 12,
-    backgroundColor: "#22c55e",
   },
 });
