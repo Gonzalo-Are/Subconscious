@@ -5,8 +5,11 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import "react-native-reanimated";
+import "@/polyfills";
 
+import { JazzRootProvider, type Props } from "@/components/jazz/provider";
 import { useColorScheme } from "@/components/useColorScheme";
+import { useSubscriptionsStore } from "@/store/subscriptions";
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -42,11 +45,16 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return (
+    <JazzRootProvider peer={process.env.JAZZ_PEER as Props["peer"]}>
+      <RootLayoutNav />
+    </JazzRootProvider>
+  );
 }
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
+  const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
