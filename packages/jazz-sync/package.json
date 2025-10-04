@@ -1,0 +1,8 @@
+{
+  "name": "jazz-sync",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "pnpx jazz-run sync --in-memory"
+  }
+}
