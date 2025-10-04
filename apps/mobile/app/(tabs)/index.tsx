@@ -29,17 +29,64 @@ export default function HomeScreen() {
     return Math.round(num * 100);
   }
 
-  function onAdd() {
+  // VALIDATION RULES
+  function validate(): string | null {
+    if (name.trim().length === 0) return "Name is required";
+
     const amountCents = parseAmountToCents(amount);
+    if (!amountCents || amountCents <= 0) return "Amount must be a positive number";
+
     const occ = occurrence.trim().toLowerCase();
+    if (occ !== "weekly" && occ !== "monthly" && occ !== "yearly") {
+      return "Occurrence must be Weekly, Monthly, or Yearly";
+    }
+
+    // Checks date format
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(lastDate.trim())) {
+      return "Date must be in YYYY-MM-DD format";
+    }
+
+    // Parse date
+    const date = new Date(lastDate.trim());
+    if (Number.isNaN(date.getTime())) {
+      return "Invalid date";
+    }
+
+    // Check real date
+    const [year, month, day] = lastDate.trim().split("-").map(Number);
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() + 1 !== month ||
+      date.getUTCDate() !== day
+    ) {
+      return "Invalid date";
+    }
+
+    // Prevent Future dates
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (date > today) {
+      return "Date cannot be in the future";
+    }
+
+    return null; // valid
+  }
+
+  function onAdd() {
+    //CHECK VALIDATION RULES
+    const error = validate();
+    if (error) {
+      alert(error);
+      return;
+    }
+
+    const amountCents = parseAmountToCents(amount);
     if (!amountCents) return;
+    const occ = occurrence.trim().toLowerCase() as "weekly" | "monthly" | "yearly";
     const input: NewSubscriptionInput = {
       name: name.trim(),
       amountCents,
-      occurrence:
-        occ === "weekly" || occ === "monthly" || occ === "yearly"
-          ? (occ as "weekly" | "monthly" | "yearly")
-          : "monthly",
+      occurrence: occ,
       lastChargeDate: lastDate.trim(),
     };
     add(input);
