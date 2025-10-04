@@ -1,0 +1,21 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "lint": "pnpm -w exec biome ci .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250924.0",
+    "typescript": "^5.9.2",
+    "wrangler": "^4.40.1"
+  },
+  "dependencies": {
+    "hono": "^4.9.8",
+    "zod": "^4.1.11"
+  }
+}
