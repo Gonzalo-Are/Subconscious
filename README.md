@@ -64,6 +64,39 @@ Help people avoid surprise renewals and price increases, gain insight into their
 ## Screenshots
 Coming soon...
 
+## Sprints
+### Sprint #1
+#### Contributions
+
+**Kevin Bryniak** (set up initial project structure, implemented tooling, defined app theme, created initial layouts)
+
+- [Pull Request](https://bitbucket.org/%7B6788713f-30d1-4e96-8760-6a7d8c51579f%7D/%7Bf9e267aa-2da7-4fd0-9b6a-702f092450c6%7D/pull-requests/1) | [BT-10: Determine and set up project framework, language, and project structure](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-10)  
+
+- [Pull Request](https://bitbucket.org/%7B6788713f-30d1-4e96-8760-6a7d8c51579f%7D/%7Bf9e267aa-2da7-4fd0-9b6a-702f092450c6%7D/pull-requests/3) | [BT-11: Configure developer tools (formatters, linters, etc.), and test running scaffolded app in dev environment](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-11)
+
+- [Pull Request](https://bitbucket.org/%7B6788713f-30d1-4e96-8760-6a7d8c51579f%7D/%7Bf9e267aa-2da7-4fd0-9b6a-702f092450c6%7D/pull-requests/4) | [BT-13: Scaffold core page set and implement basic routing](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-13)
+
+- [Pull Request](https://bitbucket.org/%7B6788713f-30d1-4e96-8760-6a7d8c51579f%7D/%7Bf9e267aa-2da7-4fd0-9b6a-702f092450c6%7D/pull-requests/7) | [BT-14: Set up simple app state store](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-14)
+
+- [Pull Request](https://bitbucket.org/%7B6788713f-30d1-4e96-8760-6a7d8c51579f%7D/%7Bf9e267aa-2da7-4fd0-9b6a-702f092450c6%7D/pull-requests/5) | [BT-12: Install and set up relevant tools for app-wide styling and theming and define base theme / styles](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-12)
+
+
+**Jaden Johnson**
+- ...
+- ...
+
+**Gonzalo Arenas**
+- ...
+- ...
+
+**Daniel Chavarria**
+- ...
+- ...
+
+#### Next steps
+For Sprint 2, we plan to begin work on the backend API which will fetch pricing data for subscriptions, and allow users to perform searches for common subscriptions. We also plan to improve the frontend UI and implement additional features, including adding charts and other visual statistics to the overview page, and refining the subscription input form.
+
+
 
 ## Setup
 ### Prerequisites
