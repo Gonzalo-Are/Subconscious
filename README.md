@@ -87,7 +87,8 @@ Coming soon...
 
 - [Pull Request] (https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/6) | [BT-43: UI design for home / subscription entry layout] (https://cs3398-moncalamari-fall.atlassian.net/browse/BT-43)
 
-**Gonzalo Arenas**
+**Gonzalo Arenas** (UI Design for Registration and Login Screen)
+
 - [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/10) | [BT-6: UI Design for Registration Screen](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-6)  
 
 **Daniel Chavarria**
