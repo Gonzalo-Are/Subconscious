@@ -82,8 +82,8 @@ Coming soon...
 
 
 **Jaden Johnson** (UI design for home, subscription entry layout, Design database schema)
-- https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/12
-- https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/6/overview
+- [Pull Request] (https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/12)| [BT-32: Design database schema] ( https://cs3398-moncalamari-fall.atlassian.net/browse/BT-32)
+- [Pull Request] (https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/6) | [BT-43: UI design for home / subscription entry layout] (https://cs3398-moncalamari-fall.atlassian.net/browse/BT-43)
 
 **Gonzalo Arenas**
 - ...
