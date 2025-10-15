@@ -1,34 +1,32 @@
 import { FlatList, StyleSheet, TouchableOpacity } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
-
-type Item = { id: string; name: string; amount: string };
-
-const DATA: Item[] = [
-  { id: "1", name: "Spotify", amount: "$9.99" },
-  { id: "2", name: "Netflix", amount: "$15.49" },
-  { id: "3", name: "iCloud", amount: "$2.99" },
-];
+import { formatAmountCents, useSubscriptionsStore } from "@/store/subscriptions";
 
 export default function SubscriptionsScreen() {
   const { colors } = useTheme();
+  const items = useSubscriptionsStore((s) => s.subscriptions);
+  const remove = useSubscriptionsStore((s) => s.remove);
+
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Subscriptions</Text>
       <FlatList
-        data={DATA}
+        data={items}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ gap: 8 }}
         renderItem={({ item }) => (
           <View style={[styles.row, { borderColor: colors.border }]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{item.name}</Text>
-              <Text style={[styles.amount, { color: colors.textMuted }]}>{item.amount}</Text>
+              <Text style={[styles.amount, { color: colors.textMuted }]}>
+                {formatAmountCents(item.amountCents)} · {item.occurrence}
+              </Text>
             </View>
-            <TouchableOpacity style={[styles.action, { backgroundColor: colors.warning }]}>
-              <Text style={styles.actionText}>Edit</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.action, { backgroundColor: colors.danger }]}>
+            <TouchableOpacity
+              onPress={() => remove(item.id)}
+              style={[styles.action, { backgroundColor: colors.danger }]}
+            >
               <Text style={styles.actionText}>Remove</Text>
             </TouchableOpacity>
           </View>
