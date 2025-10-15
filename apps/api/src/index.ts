@@ -1,9 +1,13 @@
 import { Hono } from "hono";
+import { merchants } from "./routes/merchants.js";
+import { subscriptions } from "./routes/subscriptions.js";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>();
+const v1 = new Hono();
 
-app.get("/message", (c) => {
-  return c.text("Hello Hono!");
-});
+v1.route("/subscriptions", subscriptions);
+v1.route("/merchants", merchants);
+
+app.route("/v1", v1);
 
 export default app;
