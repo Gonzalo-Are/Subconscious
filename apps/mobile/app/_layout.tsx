@@ -1,11 +1,14 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, Slot } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import "@/polyfills";
+
+import { ClerkProvider } from "@clerk/clerk-expo";
+import { tokenCache } from "@clerk/clerk-expo/token-cache";
 
 import { JazzRootProvider, type Props } from "@/components/jazz/provider";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -30,7 +33,6 @@ export default function RootLayout() {
     ...FontAwesome.font,
   });
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
     if (error) throw error;
   }, [error]);
@@ -46,9 +48,11 @@ export default function RootLayout() {
   }
 
   return (
-    <JazzRootProvider peer={process.env.JAZZ_PEER as Props["peer"]}>
-      <RootLayoutNav />
-    </JazzRootProvider>
+    <ClerkProvider tokenCache={tokenCache}>
+      <JazzRootProvider peer={process.env.JAZZ_PEER as Props["peer"]}>
+        <RootLayoutNav />
+      </JazzRootProvider>
+    </ClerkProvider>
   );
 }
 
