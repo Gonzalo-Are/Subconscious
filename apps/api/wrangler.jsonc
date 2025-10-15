@@ -13,6 +13,24 @@
   },
   "observability": {
     "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "merchant_subscription_inventory",
+      "database_id": "4ebc83d3-f893-4190-aec6-3cee4bdac83"
+    }
+  ],
+  "env": {
+    "test": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "merchant_subscription_inventory_test",
+          "database_id": "72dd1394-0b34-47bb-990d-549be3e5e19b"
+        }
+      ]
+    }
   }
   /**
    * Smart Placement
