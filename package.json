@@ -16,7 +16,10 @@
     "*.{ts,tsx,js,jsx,json,md,yml,yaml}": ["biome check --write --no-errors-on-unmatched"]
   },
   "commitlint": {
-    "extends": ["@commitlint/config-conventional"]
+    "extends": ["@commitlint/config-conventional"],
+    "rules": {
+      "subject-case": [0]
+    }
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
