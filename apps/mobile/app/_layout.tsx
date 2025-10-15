@@ -49,9 +49,7 @@ export default function RootLayout() {
 
   return (
     <ClerkProvider tokenCache={tokenCache}>
-      <JazzRootProvider peer={process.env.JAZZ_PEER as Props["peer"]}>
-        <RootLayoutNav />
-      </JazzRootProvider>
+      <Slot />
     </ClerkProvider>
   );
 }
@@ -61,11 +59,14 @@ function RootLayoutNav() {
   const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
 
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: "modal" }} />
-      </Stack>
-    </ThemeProvider>
+    <JazzRootProvider peer={process.env.JAZZ_PEER as Props["peer"]}>
+      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="modal" options={{ presentation: "modal" }} />
+        </Stack>
+      </ThemeProvider>
+    </JazzRootProvider>
+
   );
 }
