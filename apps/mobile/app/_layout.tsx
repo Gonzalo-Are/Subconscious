@@ -1,33 +1,28 @@
+import React, { useEffect } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
-import { Stack, Slot } from "expo-router";
+import { Stack, Slot, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
 import "react-native-reanimated";
 import "@/polyfills";
 
-import { ClerkProvider } from "@clerk/clerk-expo";
+import { ClerkProvider, SignedIn, SignedOut } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
+import { useAuth } from "@clerk/clerk-expo";
 
 import { JazzRootProvider, type Props } from "@/components/jazz/provider";
 import { useColorScheme } from "@/components/useColorScheme";
 import { useSubscriptionsStore } from "@/store/subscriptions";
 
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from "expo-router";
-
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: "(tabs)",
-};
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
+export const unstable_settings = {
+  initialRouteName: "/(tabs)",
+};
+
 export default function RootLayout() {
+  const segments = useSegments();
   const [loaded, error] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     ...FontAwesome.font,
@@ -35,26 +30,44 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (error) throw error;
-  }, [error]);
+    if (loaded) SplashScreen.hideAsync();
+  }, [error, loaded]);
 
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
-  if (!loaded) {
-    return null;
-  }
+  if (!loaded) return null;
 
   return (
     <ClerkProvider tokenCache={tokenCache}>
-      <Slot />
+      <AuthGate segments={segments} />
     </ClerkProvider>
   );
 }
 
-function RootLayoutNav() {
+// ✅ AuthGate handles routing logic and renders Slot
+function AuthGate({ segments }: { segments: string[] }) {
+  const { isSignedIn, isLoaded } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+  if (!isLoaded) return;
+
+  // If the user is not signed in, redirect to sign-in
+  if (!isSignedIn) {
+    router.replace("/(auth)/sign-in");
+    return;
+  }
+
+  // If signed in and inside an auth route (like after OAuth), go to (tabs)
+  const isInAuthGroup = segments[0] === "(auth)";
+  if (isSignedIn && isInAuthGroup) {
+    router.replace("/(tabs)");
+  }
+}, [isSignedIn, isLoaded, segments]);
+
+  return <Slot />;
+}
+
+// Renders the main app content (tabs, modals, etc.)
+function AppContent() {
   const colorScheme = useColorScheme();
   const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
 
@@ -67,6 +80,5 @@ function RootLayoutNav() {
         </Stack>
       </ThemeProvider>
     </JazzRootProvider>
-
   );
 }

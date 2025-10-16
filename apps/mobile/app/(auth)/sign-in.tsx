@@ -24,7 +24,7 @@ export default function SignInScreen() {
 
       if (signInAttempt.status === "complete") {
         await setActive({ session: signInAttempt.createdSessionId });
-        router.replace("/");
+        router.replace("/(tabs)");
       } else {
         console.error(JSON.stringify(signInAttempt, null, 2));
       }
@@ -124,7 +124,7 @@ export default function SignInScreen() {
       </View>
 
       <View style={{ flexDirection: "row", marginTop: 20 }}>
-        <Text>Don’t have an account?</Text>
+        <Text>Don't have an account?</Text>
         <Link href="/sign-up">
           <Text style={{ color: "#007AFF", marginLeft: 5 }}>Sign up</Text>
         </Link>
