@@ -1,0 +1,116 @@
+import {
+  type MerchantWithSubscriptionsResponse,
+  MerchantWithSubscriptionsResponseSchema,
+} from "../schemas.js";
+
+type MerchantRow = {
+  pk: number;
+  id: string;
+  slug: string | null;
+  name: string;
+  logo_url: string | null;
+  website: string | null;
+  country: string | null;
+  created_at: number;
+  updated_at: number;
+};
+
+type SubscriptionRow = {
+  id: string;
+  name: string;
+  interval: "monthly" | "yearly";
+  price_cents: number;
+  currency: string;
+};
+
+async function loadMerchantById(env: Env, merchantId: string): Promise<MerchantRow> {
+  const merchantQuery = await env.DB.prepare(
+    `SELECT pk, id, slug, name, logo_url, website, country, created_at, updated_at
+		 FROM merchants
+		 WHERE id = ? AND deleted_at IS NULL`,
+  )
+    .bind(merchantId)
+    .all();
+
+  const merchantRow = merchantQuery.results?.[0] as MerchantRow | undefined;
+  if (!merchantRow) {
+    throw new Error("MERCHANT_NOT_FOUND");
+  }
+  return merchantRow;
+}
+
+async function loadCategories(env: Env, merchantPk: number): Promise<string[]> {
+  const categoriesQuery = await env.DB.prepare(
+    `SELECT c.name AS name
+		 FROM merchant_categories mc
+		 JOIN categories c ON c.id = mc.category_id
+		 WHERE mc.merchant_pk = ?`,
+  )
+    .bind(merchantPk)
+    .all();
+  const categoryRows = (categoriesQuery.results ?? []) as Array<{ name: string }>;
+  return categoryRows.map((r) => r.name);
+}
+
+async function countSubscriptions(env: Env, merchantPk: number): Promise<number> {
+  const subsCountQuery = await env.DB.prepare(
+    `SELECT COUNT(1) AS cnt
+		 FROM subscriptions
+		 WHERE merchant_pk = ? AND deleted_at IS NULL`,
+  )
+    .bind(merchantPk)
+    .all();
+  return Number((subsCountQuery.results?.[0] as { cnt: number } | undefined)?.cnt ?? 0);
+}
+
+async function loadSubscriptions(env: Env, merchantPk: number): Promise<SubscriptionRow[]> {
+  const subsQuery = await env.DB.prepare(
+    `SELECT id, name, interval, price_cents, currency
+		 FROM subscriptions
+		 WHERE merchant_pk = ? AND deleted_at IS NULL
+		 ORDER BY name`,
+  )
+    .bind(merchantPk)
+    .all();
+  return (subsQuery.results ?? []) as SubscriptionRow[];
+}
+
+export async function retrieve(
+  env: Env,
+  ops: { merchantId: string },
+): Promise<MerchantWithSubscriptionsResponse> {
+  const { merchantId } = ops;
+
+  const merchantRow = await loadMerchantById(env, merchantId);
+  const [categories, subscriptionsCount, subscriptionRows] = await Promise.all([
+    loadCategories(env, merchantRow.pk),
+    countSubscriptions(env, merchantRow.pk),
+    loadSubscriptions(env, merchantRow.pk),
+  ]);
+
+  const subscriptions = subscriptionRows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    billing: {
+      interval: r.interval,
+      price: r.price_cents,
+      currency: r.currency,
+    },
+  }));
+
+  const payload = {
+    merchant: {
+      id: merchantRow.id,
+      slug: merchantRow.slug ?? undefined,
+      name: merchantRow.name,
+      logoUrl: merchantRow.logo_url ?? undefined,
+      website: merchantRow.website ?? undefined,
+      country: merchantRow.country ?? undefined,
+      categories,
+      counts: { subscriptions: subscriptionsCount },
+    },
+    subscriptions,
+  };
+
+  return MerchantWithSubscriptionsResponseSchema.parse(payload);
+}
