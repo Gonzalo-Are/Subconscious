@@ -1,9 +1,8 @@
 {
-  "name": "@project-bills/jazz-sync",
-  "version": "1.0.0",
-  "main": "index.ts",
-  "type": "module",
-  "dependencies": {
-    "@jazz/core": "^0.4.0"
+  "name": "jazz-sync",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "pnpx jazz-run sync --in-memory"
   }
 }
