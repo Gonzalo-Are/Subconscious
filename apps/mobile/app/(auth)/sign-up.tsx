@@ -1,110 +1,136 @@
-import * as React from 'react'
-import { Text, TextInput, TouchableOpacity, View } from 'react-native'
-import { useSignUp } from '@clerk/clerk-expo'
-import { Link, useRouter } from 'expo-router'
+import * as React from 'react';
+import { Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
+import { useSignUp } from '@clerk/clerk-expo';
+import { Link, useRouter } from 'expo-router';
 
 export default function SignUpScreen() {
-  const { isLoaded, signUp, setActive } = useSignUp()
-  const router = useRouter()
+  const { isLoaded, signUp } = useSignUp();
+  const router = useRouter();
 
-  const [emailAddress, setEmailAddress] = React.useState('')
-  const [password, setPassword] = React.useState('')
-  const [pendingVerification, setPendingVerification] = React.useState(false)
-  const [code, setCode] = React.useState('')
+  const [name, setName] = React.useState('');
+  const [emailAddress, setEmailAddress] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [confirmPassword, setConfirmPassword] = React.useState('');
+  const [code, setCode] = React.useState('');
+  const [pendingVerification, setPendingVerification] = React.useState(false);
 
-  // Handle submission of sign-up form
   const onSignUpPress = async () => {
-    if (!isLoaded) return
+    if (!isLoaded) return;
 
-    // Start sign-up process using email and password provided
+    if (!name || !emailAddress || !password || !confirmPassword) {
+      Alert.alert("All fields are required.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Alert.alert("Passwords do not match.");
+      return;
+    }
+
     try {
       await signUp.create({
         emailAddress,
         password,
-      })
+        firstName: name,
+      });
 
-      // Send user an email with verification code
-      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' })
-
-      // Set 'pendingVerification' to true to display second form
-      // and capture OTP code
-      setPendingVerification(true)
+      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      setPendingVerification(true);
     } catch (err) {
-      // See https://clerk.com/docs/custom-flows/error-handling
-      // for more info on error handling
-      console.error(JSON.stringify(err, null, 2))
+      console.error("Sign-up error:", JSON.stringify(err, null, 2));
+      Alert.alert("Sign-up failed", "Please check your details and try again.");
     }
-  }
+  };
 
-  // Handle submission of verification form
   const onVerifyPress = async () => {
-    if (!isLoaded) return
+    if (!isLoaded) return;
 
     try {
-      // Use the code the user provided to attempt verification
-      const signUpAttempt = await signUp.attemptEmailAddressVerification({
-        code,
-      })
+      const signUpAttempt = await signUp.attemptEmailAddressVerification({ code });
 
-      // If verification was completed, set the session to active
-      // and redirect the user
       if (signUpAttempt.status === 'complete') {
-        await setActive({ session: signUpAttempt.createdSessionId })
-        router.replace('/')
+        // Redirect to Sign In (do NOT auto login)
+        router.replace('/sign-in');
       } else {
-        // If the status is not complete, check why. User may need to
-        // complete further steps.
-        console.error(JSON.stringify(signUpAttempt, null, 2))
+        console.warn("Verification incomplete:", JSON.stringify(signUpAttempt, null, 2));
       }
     } catch (err) {
-      // See https://clerk.com/docs/custom-flows/error-handling
-      // for more info on error handling
-      console.error(JSON.stringify(err, null, 2))
+      console.error("Verification error:", JSON.stringify(err, null, 2));
+      Alert.alert("Invalid code", "Please double check and try again.");
     }
-  }
+  };
 
   if (pendingVerification) {
     return (
-      <>
-        <Text>Verify your email</Text>
+      <View style={{ padding: 20 }}>
+        <Text style={{ fontSize: 20, marginBottom: 10 }}>Verify your email</Text>
         <TextInput
           value={code}
-          placeholder="Enter your verification code"
-          onChangeText={(code) => setCode(code)}
+          placeholder="Enter verification code"
+          onChangeText={setCode}
+          style={{
+            borderWidth: 1,
+            borderColor: "#ccc",
+            padding: 10,
+            borderRadius: 8,
+            marginBottom: 10,
+          }}
         />
-        <TouchableOpacity onPress={onVerifyPress}>
-          <Text>Verify</Text>
+        <TouchableOpacity onPress={onVerifyPress} style={{ backgroundColor: "#007AFF", padding: 12, borderRadius: 8 }}>
+          <Text style={{ color: "#fff", textAlign: "center" }}>Verify</Text>
         </TouchableOpacity>
-      </>
-    )
+      </View>
+    );
   }
 
   return (
-    <View>
-      <>
-        <Text>Sign up</Text>
-        <TextInput
-          autoCapitalize="none"
-          value={emailAddress}
-          placeholder="Enter email"
-          onChangeText={(email) => setEmailAddress(email)}
-        />
-        <TextInput
-          value={password}
-          placeholder="Enter password"
-          secureTextEntry={true}
-          onChangeText={(password) => setPassword(password)}
-        />
-        <TouchableOpacity onPress={onSignUpPress}>
-          <Text>Continue</Text>
-        </TouchableOpacity>
-        <View style={{ display: 'flex', flexDirection: 'row', gap: 3 }}>
-          <Text>Already have an account?</Text>
-          <Link href="/sign-in">
-            <Text>Sign in</Text>
-          </Link>
-        </View>
-      </>
+    <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
+      <Text style={{ fontSize: 24, marginBottom: 20 }}>Create an Account</Text>
+
+      <TextInput
+        placeholder="Full name"
+        value={name}
+        onChangeText={setName}
+        style={{ borderWidth: 1, borderColor: "#ccc", padding: 10, borderRadius: 8, marginBottom: 10 }}
+      />
+
+      <TextInput
+        placeholder="Email"
+        autoCapitalize="none"
+        value={emailAddress}
+        onChangeText={setEmailAddress}
+        style={{ borderWidth: 1, borderColor: "#ccc", padding: 10, borderRadius: 8, marginBottom: 10 }}
+      />
+
+      <TextInput
+        placeholder="Password"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+        style={{ borderWidth: 1, borderColor: "#ccc", padding: 10, borderRadius: 8, marginBottom: 10 }}
+      />
+
+      <TextInput
+        placeholder="Confirm Password"
+        secureTextEntry
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        style={{ borderWidth: 1, borderColor: "#ccc", padding: 10, borderRadius: 8, marginBottom: 10 }}
+      />
+
+      <TouchableOpacity
+        onPress={onSignUpPress}
+        style={{ backgroundColor: "#007AFF", padding: 12, borderRadius: 8 }}
+      >
+        <Text style={{ color: "#fff", textAlign: "center" }}>Continue</Text>
+      </TouchableOpacity>
+
+      <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 20 }}>
+        <Text>Already have an account?</Text>
+        <Link href="/(auth)/sign-in">
+            <Text style={{ color: "#007AFF", marginLeft: 5 }}>Already have an account? Sign in</Text>
+        </Link>
+      </View>
     </View>
-  )
+  );
 }

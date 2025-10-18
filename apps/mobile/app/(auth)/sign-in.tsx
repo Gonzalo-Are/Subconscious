@@ -1,7 +1,8 @@
 import React from "react";
-import { useSignIn, useOAuth } from "@clerk/clerk-expo";
+import { useSignIn, useOAuth, useAuth } from "@clerk/clerk-expo";
 import { Link, useRouter } from "expo-router";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View, Alert } from "react-native";
+
 
 export default function SignInScreen() {
   const { signIn, setActive, isLoaded } = useSignIn();
@@ -15,21 +16,40 @@ export default function SignInScreen() {
   const [password, setPassword] = React.useState("");
 
   const onSignInPress = async () => {
-    if (!isLoaded) return;
+    if (!isLoaded || !setActive) return;
     try {
       const signInAttempt = await signIn.create({
         identifier: emailAddress,
         password,
       });
 
-      if (signInAttempt.status === "complete") {
+      if (signInAttempt.status === "complete" && signInAttempt.createdSessionId) {
         await setActive({ session: signInAttempt.createdSessionId });
         router.replace("/(tabs)");
       } else {
-        console.error(JSON.stringify(signInAttempt, null, 2));
+        console.error("Sign-in not complete:", JSON.stringify(signInAttempt, null, 2));
       }
     } catch (err) {
-      console.error(JSON.stringify(err, null, 2));
+      console.error("Error in sign-in:", JSON.stringify(err, null, 2));
+      Alert.alert("Sign-in error", "Please check your credentials or try again.");
+    }
+  };
+
+  const handleOAuth = async (providerFlow: () => Promise<any>) => {
+    if (!setActive) return;
+
+    try {
+      const { createdSessionId, signIn, signUp } = await providerFlow();
+
+      if (createdSessionId) {
+        await setActive({ session: createdSessionId });
+        router.replace("/(tabs)");
+      } else {
+        console.warn("OAuth sign-in incomplete", { signIn, signUp });
+      }
+    } catch (err) {
+      console.error("OAuth error:", JSON.stringify(err, null, 2));
+      Alert.alert("OAuth error", "Something went wrong during OAuth sign-in.");
     }
   };
 
@@ -101,7 +121,7 @@ export default function SignInScreen() {
             marginBottom: 10,
             alignItems: "center",
           }}
-          onPress={() => googleOAuth()}
+          onPress={() => handleOAuth(googleOAuth)}
         >
           <Text style={{ color: "#fff", fontWeight: "bold" }}>
             Continue with Google
@@ -115,7 +135,7 @@ export default function SignInScreen() {
             borderRadius: 8,
             alignItems: "center",
           }}
-          onPress={() => appleOAuth()}
+          onPress={() => handleOAuth(appleOAuth)}
         >
           <Text style={{ color: "#fff", fontWeight: "bold" }}>
             Continue with Apple
@@ -125,9 +145,9 @@ export default function SignInScreen() {
 
       <View style={{ flexDirection: "row", marginTop: 20 }}>
         <Text>Don't have an account?</Text>
-        <Link href="/sign-up">
+        <TouchableOpacity onPress={() => router.push('/(auth)/sign-up')}>
           <Text style={{ color: "#007AFF", marginLeft: 5 }}>Sign up</Text>
-        </Link>
+        </TouchableOpacity>   
       </View>
     </View>
   );
