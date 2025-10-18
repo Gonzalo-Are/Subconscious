@@ -5,14 +5,18 @@ import { Text, View, useTheme } from "@/components/Themed";
 import { useSubscriptionsStore } from "@/store/subscriptions";
 import { useEffect, useMemo, useState } from "react";
 
+import { useBudgetStore } from "@/store/budget";
+
 //charts
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export default function OverviewScreen() {
   const { colors } = useTheme();
-  const [budget, setBudget] = useState<string>("");
+  const { amountCents, setBudget } = useBudgetStore();
+  const [inputBudget, setInputBudget] = useState((amountCents / 100).toString());
 
-  const numericBudget = Number(budget) || 0;
+  const numericBudget = amountCents / 100 || 0;
+
   const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
   const spent = subscriptions.reduce((sum, sub) => sum + sub.amountCents / 100, 0);
   const percentUsed = numericBudget > 0 ? Math.min((spent / numericBudget) * 100, 100) : 0;
@@ -69,9 +73,14 @@ export default function OverviewScreen() {
           keyboardType="numeric"
           placeholder="Enter budget (e.g., 1000)"
           placeholderTextColor={colors.textMuted}
-          onChangeText={setBudget}
-          value={budget}
+          onChangeText={(text) => {
+            setInputBudget(text);
+            const parsed = Number(text);
+            if (!Number.isNaN(parsed)) setBudget(parsed * 100);
+          }}
+          value={inputBudget}
         />
+
         <RNView style={styles.progressTrack}>
           <RNView
             style={[
@@ -81,7 +90,8 @@ export default function OverviewScreen() {
           />
         </RNView>
         <Text>
-          ${spent.toFixed(2)} / ${budget ? `${budget}` : "No budget set"}
+          ${spent.toFixed(2)} /{" "}
+          {amountCents > 0 ? `$${(amountCents / 100).toFixed(2)}` : "No budget set"}
         </Text>
       </View>
 
