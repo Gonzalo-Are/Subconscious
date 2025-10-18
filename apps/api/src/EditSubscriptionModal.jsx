@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api/subscriptions'; // adjust path if needed
-import { useToast } from './ToastProvider'; // optional if you have ToastProvider; otherwise remove and use alert()
+import api from '../api/subscriptions'; // previously added
+import { useToast } from './ToastProvider'; // optional - if not present, use alert()
 
 export default function EditSubscriptionModal({ subscription, onClose, onUpdated, onDeleted }) {
-  const [form, setForm] = useState({
-    name: '',
-    price: '',
-    billingCycle: '',
-    nextPayment: ''
-  });
+  const { showToast } = useToast ? useToast() : { showToast: (m) => alert(m) }; // fallback to alert
+  const [form, setForm] = useState({ name: '', price: '', billingCycle: '', nextPayment: '' });
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (subscription) {
@@ -22,6 +20,37 @@ export default function EditSubscriptionModal({ subscription, onClose, onUpdated
   }, [subscription]);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const updated = await api.updateSubscription(subscription.id, form);
+      showToast && showToast('Subscription saved');
+      if (onUpdated) onUpdated(subscription.id, updated);
+      onClose && onClose();
+    } catch (err) {
+      console.error(err);
+      showToast && showToast('Save failed');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm('Are you sure you want to delete this subscription?')) return;
+    setIsDeleting(true);
+    try {
+      await api.deleteSubscription(subscription.id);
+      showToast && showToast('Subscription deleted');
+      if (onDeleted) onDeleted(subscription.id);
+      onClose && onClose();
+    } catch (err) {
+      console.error(err);
+      showToast && showToast('Delete failed');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <div className="modal-backdrop">
@@ -49,8 +78,15 @@ export default function EditSubscriptionModal({ subscription, onClose, onUpdated
         </label>
 
         <div className="modal-actions">
-          <button onClick={() => onClose()}>Cancel</button>
-          {/* Save/Delete handlers will be added in Commit 3 */}
+          <button onClick={handleSave} disabled={isSaving || isDeleting}>
+            {isSaving ? 'Saving…' : 'Save'}
+          </button>
+
+          <button onClick={handleDelete} disabled={isDeleting || isSaving}>
+            {isDeleting ? 'Deleting…' : 'Delete'}
+          </button>
+
+          <button onClick={onClose} disabled={isSaving || isDeleting}>Cancel</button>
         </div>
       </div>
     </div>
