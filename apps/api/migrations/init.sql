@@ -1,7 +1,7 @@
 -- merchants tables: this is the main table that contains all the merchants and their information
 CREATE TABLE IF NOT EXISTS merchants (
   pk INTEGER PRIMARY KEY,                                       -- primary key
-  id TEXT NOT NULL UNIQUE,                                      -- unique identifier for the merchant (ex: "stripe")
+  id TEXT NOT NULL UNIQUE,                                      -- unique 64 digit hexidentifier for the merchant
   slug TEXT UNIQUE,                                             -- unique url friendly identifier for the merchant (ex: "stripe")
   name TEXT NOT NULL COLLATE NOCASE,                            -- name of the merchant (ex: "Stripe"). collate NOCASE is used to make the search case insensitive.
   logo_url TEXT,                                                -- url of the merchant's logo

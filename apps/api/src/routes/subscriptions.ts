@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-export const subscriptions = new Hono();
+export const subscriptions = new Hono<{ Bindings: Env }>();
 
 subscriptions.get("/autocomplete", (c) => c.json([]));
 

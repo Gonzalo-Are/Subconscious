@@ -14,6 +14,7 @@ export const ErrorSchema = z.object({
 
 const MerchantBaseSchema = z.object({
   id: z.string(),
+  slug: z.string().min(1).optional(),
   name: z.string(),
   logoUrl: z.url().optional(),
 });
@@ -94,6 +95,12 @@ export const MerchantSubscriptionsListResponseSchema = z.object({
   nextCursor: CursorSchema.nullable(),
 });
 
+// Combined response for merchant details and its subscriptions
+export const MerchantWithSubscriptionsResponseSchema = z.object({
+  merchant: MerchantDetailSchema,
+  subscriptions: z.array(MerchantSubscriptionsListItemSchema),
+});
+
 export type BillingInterval = z.infer<typeof BillingIntervalSchema>;
 export type CurrencyCode = z.infer<typeof CurrencyCodeSchema>;
 export type MerchantSummary = z.infer<typeof MerchantSummarySchema>;
@@ -109,3 +116,7 @@ export type MerchantSubscriptionsListResponse = z.infer<
   typeof MerchantSubscriptionsListResponseSchema
 >;
 export type ErrorEnvelope = z.infer<typeof ErrorSchema>;
+
+export type MerchantWithSubscriptionsResponse = z.infer<
+  typeof MerchantWithSubscriptionsResponseSchema
+>;

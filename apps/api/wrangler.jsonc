@@ -14,6 +14,22 @@
   "observability": {
     "enabled": true
   },
+  "durable_objects": {
+    "bindings": [
+      {
+        "class_name": "SearchAgent",
+        "name": "SEARCH_AGENTS"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_classes": [
+        "SearchAgent"
+      ]
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -23,6 +39,22 @@
   ],
   "env": {
     "test": {
+      "migrations": [
+        {
+          "tag": "v1",
+          "new_classes": [
+            "SearchAgent"
+          ]
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "class_name": "SearchAgent",
+            "name": "SEARCH_AGENTS"
+          }
+        ]
+      },
       "d1_databases": [
         {
           "binding": "DB",
