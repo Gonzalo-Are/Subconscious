@@ -1,16 +1,16 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Link, Tabs } from "expo-router";
-import type React from "react";
+import { Link, Tabs, useRouter } from "expo-router"; 
+import React from "react";
+import { View, Pressable, Platform } from "react-native"; 
+import AsyncStorage from "@react-native-async-storage/async-storage"; 
+import * as SecureStore from "expo-secure-store"; 
 
 import { useClientOnlyValue } from "@/components/useClientOnlyValue";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
-import { SignOutButton } from '@/app/components/SignOutButton'
-import { View, Pressable } from "react-native";
 import { useAuth } from "@clerk/clerk-expo";
 
-
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
+// Tab Bar icon component
 function TabBarIcon(props: {
   name: React.ComponentProps<typeof FontAwesome>["name"];
   color: string;
@@ -20,9 +20,10 @@ function TabBarIcon(props: {
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
-  const router = useRouter();
+  const router = useRouter(); 
+  const { signOut } = useAuth();
 
-  useAuthRedirect(router); // ✅ router como parámetro
+  //useAuthRedirect(router); 
 
   const handleLogout = async () => {
     try {
@@ -31,10 +32,11 @@ export default function TabLayout() {
       } else {
         await SecureStore.deleteItemAsync("userToken");
       }
+      await signOut(); 
+      router.replace("/");
     } catch (error) {
-      console.error("Error al eliminar token:", error);
+      console.error("Error while logging out:", error);
     }
-    router.replace("/"); // ✅ ruta corregida
   };
 
   return (
@@ -58,42 +60,42 @@ export default function TabLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
-          headerRight: () => {
-            const { signOut } = useAuth();
-            return (
-              <View style={{ flexDirection: "row", gap: 16, marginRight: 10 }}>
-                <Link href="/modal" asChild>
-                  <Pressable>
-                    {({ pressed }) => (
-                      <FontAwesome
-                        name="info-circle"
-                        size={25}
-                        color={Colors[colorScheme ?? "light"].text}
-                        style={{ opacity: pressed ? 0.5 : 1 }}
-                      />
-                    )}
-                  </Pressable>
-                </Link>
-                <Pressable onPress={() => signOut()}>
+          headerRight: () => (
+            <View style={{ flexDirection: "row", gap: 16, marginRight: 10 }}>
+              <Link href="/modal" asChild>
+                <Pressable>
                   {({ pressed }) => (
                     <FontAwesome
-                      name="sign-out"
+                      name="info-circle"
                       size={25}
                       color={Colors[colorScheme ?? "light"].text}
                       style={{ opacity: pressed ? 0.5 : 1 }}
                     />
                   )}
                 </Pressable>
-              </View>
-            );
-          },
+              </Link>
+
+              <Pressable onPress={handleLogout}>
+                {({ pressed }) => (
+                  <FontAwesome
+                    name="sign-out"
+                    size={25}
+                    color={Colors[colorScheme ?? "light"].text}
+                    style={{ opacity: pressed ? 0.5 : 1 }}
+                  />
+                )}
+              </Pressable>
+            </View>
+          ),
         }}
       />
       <Tabs.Screen
         name="overview"
         options={{
           title: "Overview",
-          tabBarIcon: ({ color }) => <TabBarIcon name="pie-chart" color={color} />,
+          tabBarIcon: ({ color }) => (
+            <TabBarIcon name="pie-chart" color={color} />
+          ),
         }}
       />
       <Tabs.Screen
