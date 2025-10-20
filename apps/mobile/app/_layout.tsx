@@ -7,7 +7,7 @@ import * as SplashScreen from "expo-splash-screen";
 import "react-native-reanimated";
 import "@/polyfills";
 
-import { ClerkProvider, SignedIn, SignedOut } from "@clerk/clerk-expo";
+import { ClerkProvider } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
 import { useAuth } from "@clerk/clerk-expo";
 
@@ -48,20 +48,21 @@ function AuthGate({ segments }: { segments: string[] }) {
   const router = useRouter();
 
   useEffect(() => {
-  if (!isLoaded) return;
+    if (!isLoaded) return;
 
-  // If the user is not signed in, redirect to sign-in
-  if (!isSignedIn) {
-    router.replace("/(auth)/sign-in");
-    return;
-  }
+    const isInAuthGroup = segments[0] === "(auth)";
 
-  // If signed in and inside an auth route (like after OAuth), go to (tabs)
-  const isInAuthGroup = segments[0] === "(auth)";
-  if (isSignedIn && isInAuthGroup) {
-    router.replace("/(tabs)");
-  }
-}, [isSignedIn, isLoaded, segments]);
+    // 🔹 Allow sign-in & sign-up pages when NOT signed in
+    if (!isSignedIn && !isInAuthGroup) {
+      router.replace("/(auth)/sign-in");
+      return;
+    }
+
+    // 🔹 Redirect signed-in users away from auth pages
+    if (isSignedIn && isInAuthGroup) {
+      router.replace("/(tabs)");
+    }
+  }, [isSignedIn, isLoaded, segments]);
 
   return <Slot />;
 }
