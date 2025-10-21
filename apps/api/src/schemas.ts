@@ -16,7 +16,7 @@ const MerchantBaseSchema = z.object({
   id: z.string(),
   slug: z.string().min(1).optional(),
   name: z.string(),
-  logoUrl: z.url().optional(),
+  logoPath: z.string().optional(),
 });
 
 export const MerchantSummarySchema = MerchantBaseSchema;
@@ -115,7 +115,7 @@ export type MerchantSubscriptionsListItem = z.infer<typeof MerchantSubscriptions
 export type MerchantSubscriptionsListResponse = z.infer<
   typeof MerchantSubscriptionsListResponseSchema
 >;
-export type ErrorEnvelope = z.infer<typeof ErrorSchema>;
+export type ErrorTemplate = z.infer<typeof ErrorSchema>;
 
 export type MerchantWithSubscriptionsResponse = z.infer<
   typeof MerchantWithSubscriptionsResponseSchema

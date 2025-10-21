@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS merchants (
   id TEXT NOT NULL UNIQUE,                                      -- unique 64 digit hexidentifier for the merchant
   slug TEXT UNIQUE,                                             -- unique url friendly identifier for the merchant (ex: "stripe")
   name TEXT NOT NULL COLLATE NOCASE,                            -- name of the merchant (ex: "Stripe"). collate NOCASE is used to make the search case insensitive.
-  logo_url TEXT,                                                -- url of the merchant's logo
+  logo_path TEXT,                                               -- path of the merchant's logo served by the API
   website TEXT,                                                 -- url of the merchant's website
   country TEXT CHECK(length(country) = 2),                      -- country of the merchant (ex: "US")
   created_at INTEGER NOT NULL DEFAULT (unixepoch()),            -- timestamp of when the merchant was created
