@@ -1,6 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
-import { retrieve, update } from "../db";
-import type { MerchantWithSubscriptionsResponse } from "../schemas";
+import type {
+  MerchantSubscriptionsListResponse,
+  MerchantWithSubscriptionsResponse,
+} from "../schemas";
+import { runMerchantAgent } from "./runner-merchant";
+import { runSearchAgent } from "./runner-subscriptions";
 
 export class SearchAgent extends DurableObject<Env> {
   /**
@@ -15,16 +19,22 @@ export class SearchAgent extends DurableObject<Env> {
     console.log("SearchAgent constructor");
   }
 
-  async run(): Promise<string> {
-    console.log("SearchAgent run");
-    await this.search("query");
-    await this.save();
-    return "Run complete";
+  async run(): Promise<MerchantWithSubscriptionsResponse> {
+    return await this.search("query");
   }
 
-  async search(query: string): Promise<string> {
-    console.log("SearchAgent search", query);
-    return "Search result";
+  async search(merchantName: string): Promise<MerchantWithSubscriptionsResponse> {
+    const [merchant, subs] = await Promise.all([
+      runMerchantAgent(this.env, merchantName, { maxCycles: 6, maxToolCalls: 3, debug: true }),
+      runSearchAgent(this.env, merchantName, { maxCycles: 8, maxToolCalls: 4, debug: true }),
+    ]);
+    return {
+      merchant: {
+        ...merchant,
+        counts: { subscriptions: subs.items.length },
+      },
+      subscriptions: subs.items,
+    };
   }
 
   async save(): Promise<boolean> {
@@ -32,9 +42,7 @@ export class SearchAgent extends DurableObject<Env> {
     return true;
   }
 
-  async update(): Promise<string> {
-    console.log("SearchAgent update");
-    await this.run();
-    return "Updated";
+  async update(): Promise<MerchantWithSubscriptionsResponse> {
+    return await this.run();
   }
 }

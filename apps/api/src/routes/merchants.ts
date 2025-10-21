@@ -10,3 +10,13 @@ merchants.get("/:merchantSlug", async (c) => {
   });
   return c.json(result ?? { error: { code: "NOT_FOUND", message: "Not found" } }, 404);
 });
+
+merchants.get("/:merchantSlug/update", async (c) => {
+  const merchantSlug = c.req.param("merchantSlug");
+  const agent = c.env.SEARCH_AGENTS.getByName(merchantSlug);
+  const result = await agent.search(merchantSlug);
+  return c.json(
+    result ?? { error: { code: "INTERNAL_SERVER_ERROR", message: "Internal server error" } },
+    result ? 200 : 500,
+  );
+});
