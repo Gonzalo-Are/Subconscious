@@ -8,6 +8,9 @@ pnpm install
 pnpx wrangler dev --env=test
 ```
 
+## Known issues
+- If the search agent attempts to insert a subscription named with an ID that already exists in the DB, it will overwrite the existing one, and reassign it to the new merchant. IDs are expected to be unique, and scoped per merchant (i.e. using the format <merchant_slug>-<subscription_slug>) to avoid collisions. However, collisions are not detected or handled currently.
+
 ## Endpoint (v1)
 ### Development
 ```
