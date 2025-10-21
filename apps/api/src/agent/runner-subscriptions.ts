@@ -20,8 +20,11 @@ export async function runSearchAgent(
       MerchantSubscriptionsListResponseSchema.omit({ nextCursor: true }).parse(raw),
     options,
   });
-  return {
+
+  const response = {
     ...subs,
     nextCursor: null,
   };
+
+  return response;
 }

@@ -3,10 +3,6 @@ import { retrieveSubscription } from "../db";
 
 export const subscriptions = new Hono<{ Bindings: Env }>();
 
-subscriptions.get("/autocomplete", (c) => c.json([]));
-
-subscriptions.get("/search", (c) => c.json({ items: [], nextCursor: null }));
-
 subscriptions.get("/:subscriptionId", async (c) => {
   const subscriptionId = c.req.param("subscriptionId");
   try {
