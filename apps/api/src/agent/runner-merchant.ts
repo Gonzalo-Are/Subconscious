@@ -6,16 +6,22 @@ import { SearchAgentMerchantSchema } from "./schema";
 
 export async function runMerchantAgent(
   env: Env,
-  merchantName: string,
+  merchantId: string,
+  merchantSlug: string,
   options?: RunAgentOptions,
 ): Promise<MerchantDetail> {
-  const details = await runAgent<Omit<MerchantDetail, "logoPath" | "counts">>({
+  const details = await runAgent<Omit<MerchantDetail, "id" | "slug" | "logoPath" | "counts">>({
     env,
-    merchantName,
+    merchantSlug,
     responseFormat: SearchAgentMerchantSchema as ResponseFormatJSONSchema,
     taskFocus: "Return only the merchant details (no subscriptions).",
     normalize: (raw) =>
-      MerchantDetailResponseSchema.omit({ logoPath: true, counts: true }).parse(raw),
+      MerchantDetailResponseSchema.omit({
+        id: true,
+        slug: true,
+        logoPath: true,
+        counts: true,
+      }).parse(raw),
     options,
   });
 
@@ -29,6 +35,8 @@ export async function runMerchantAgent(
   }
 
   return MerchantDetailResponseSchema.parse({
+    id: merchantId,
+    slug: merchantSlug,
     ...details,
     logoPath,
     counts: { subscriptions: 0 }, // set counts to 0 because we don't know the number of subscriptions yet. it will be updated later.

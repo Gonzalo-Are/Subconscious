@@ -163,10 +163,15 @@ export const SearchAgentMerchantSchema = {
     schema: {
       type: "object",
       additionalProperties: false,
-      required: ["id", "slug", "name", "logoPath", "website", "country", "categories", "counts"],
+      required: [
+        /* "id",  "slug", */ "name",
+        /* "logoPath", */ "website",
+        "country",
+        "categories" /* "counts" */,
+      ],
       properties: {
-        id: { type: "string" },
-        slug: { type: "string", minLength: 1 },
+        // id: { type: "string" }, // not included in the schema because it is handled separately
+        // slug: { type: "string", minLength: 1 }, // not included in the schema because it is handled separately
         name: { type: "string" },
         // logoPath: { type: "string" },  // not included in the schema because it is handled separately
         website: { type: "string" },

@@ -8,12 +8,12 @@ import { SearchAgentSubscriptionsSchema } from "./schema";
 
 export async function runSearchAgent(
   env: Env,
-  merchantName: string,
+  merchantSlug: string,
   options?: RunAgentOptions,
 ): Promise<MerchantSubscriptionsListResponse> {
   const subs = await runAgent<Omit<MerchantSubscriptionsListResponse, "nextCursor">>({
     env,
-    merchantName,
+    merchantSlug,
     responseFormat: SearchAgentSubscriptionsSchema as ResponseFormatJSONSchema,
     taskFocus: "Find and return subscription list for the merchant. Only subscriptions.",
     normalize: (raw) =>

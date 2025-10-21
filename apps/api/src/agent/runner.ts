@@ -16,11 +16,11 @@ function truncateText(value: string | null | undefined, max = 200): string {
 // build the initial messages for the model based on the merchant name, the maximum number of tool calls, and the task focus
 // (e.g. find and return subscription list for the merchant, find and return merchant details)
 function buildInitialMessages(
-  merchantName: string,
+  merchantSlug: string,
   maxToolCalls: number,
   taskFocus?: string,
 ): ChatCompletionMessageParam[] {
-  return [{ role: "system", content: buildPrompt({ merchantName, maxToolCalls, taskFocus }) }];
+  return [{ role: "system", content: buildPrompt({ merchantSlug, maxToolCalls, taskFocus }) }];
 }
 
 // create the tool handlers for the model. we use the Exa API to search the web and crawl websites.
@@ -154,13 +154,13 @@ export type RunAgentOptions = {
 // main function to run the agent. we continuously call the model and run its tool calls until it returns a final JSON object, or exhausts the tool call budget
 export async function runAgent<T>(params: {
   env: Env;
-  merchantName: string;
+  merchantSlug: string;
   responseFormat: ResponseFormatJSONSchema;
   taskFocus: string;
   normalize: (raw: unknown) => T;
   options?: RunAgentOptions;
 }): Promise<T> {
-  const { env, merchantName, responseFormat, taskFocus, normalize, options } = params;
+  const { env, merchantSlug, responseFormat, taskFocus, normalize, options } = params;
   const maxCycles = options?.maxCycles ?? options?.maxToolCalls ?? 8; // default cycles
   const maxToolCalls = options?.maxToolCalls ?? 4;
   const warnAtRemaining = options?.warnAtRemaining ?? [2, 1];
@@ -170,7 +170,7 @@ export async function runAgent<T>(params: {
   const model = getModel(env);
 
   const messages: ChatCompletionMessageParam[] = buildInitialMessages(
-    merchantName,
+    merchantSlug,
     maxToolCalls,
     taskFocus,
   );
