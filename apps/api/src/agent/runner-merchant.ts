@@ -34,11 +34,13 @@ export async function runMerchantAgent(
     logoPath = "/logos/default.webp";
   }
 
-  return MerchantDetailResponseSchema.parse({
+  const merchant = MerchantDetailResponseSchema.parse({
     id: merchantId,
     slug: merchantSlug,
     ...details,
     logoPath,
     counts: { subscriptions: 0 }, // set counts to 0 because we don't know the number of subscriptions yet. it will be updated later.
   });
+
+  return merchant;
 }

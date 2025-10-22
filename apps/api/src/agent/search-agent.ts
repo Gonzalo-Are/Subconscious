@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { upsertItem } from "../../typesense";
 import { update as updateDb } from "../db";
 import type {
   MerchantSubscriptionsListResponse,
@@ -40,13 +41,17 @@ export class SearchAgent extends DurableObject<Env> {
       }),
       runSearchAgent(this.env, merchantSlug, { maxCycles: 8, maxToolCalls: 4, debug: true }),
     ]);
-    return {
+    const response = {
       merchant: {
         ...merchant,
         counts: { subscriptions: subs.items.length },
       },
       subscriptions: subs.items,
     };
+
+    await upsertItem(this.env, response);
+
+    return response;
   }
 
   async save(response: MerchantWithSubscriptionsResponse): Promise<boolean> {

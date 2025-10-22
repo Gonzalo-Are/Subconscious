@@ -1,6 +1,8 @@
 import {
   type MerchantWithSubscriptionsResponse,
   MerchantWithSubscriptionsResponseSchema,
+  type SubscriptionDetail,
+  SubscriptionDetailSchema,
 } from "../schemas.js";
 
 type MerchantRow = {
@@ -113,4 +115,78 @@ export async function retrieve(
   };
 
   return MerchantWithSubscriptionsResponseSchema.parse(payload);
+}
+
+export async function retrieveSubscription(
+  env: Env,
+  ops: { subscriptionId: string },
+): Promise<SubscriptionDetail> {
+  const { subscriptionId } = ops;
+
+  const query = await env.DB.prepare(
+    `SELECT
+      s.id AS sub_id,
+      s.name AS sub_name,
+      s.description AS sub_desc,
+      s.interval AS sub_interval,
+      s.price_cents AS sub_price_cents,
+      s.currency AS sub_currency,
+      c.name AS category_name,
+      m.id AS merchant_id,
+      m.slug AS merchant_slug,
+      m.name AS merchant_name,
+      m.logo_path AS merchant_logo_path,
+      m.website AS merchant_website,
+      m.country AS merchant_country
+     FROM subscriptions s
+     JOIN merchants m ON m.pk = s.merchant_pk
+     LEFT JOIN categories c ON c.id = s.category_id
+     WHERE s.id = ? AND s.deleted_at IS NULL AND m.deleted_at IS NULL`,
+  )
+    .bind(subscriptionId)
+    .all();
+
+  const row = query.results?.[0] as
+    | {
+        sub_id: string;
+        sub_name: string;
+        sub_desc: string | null;
+        sub_interval: "monthly" | "yearly";
+        sub_price_cents: number;
+        sub_currency: string;
+        category_name: string | null;
+        merchant_id: string;
+        merchant_slug: string | null;
+        merchant_name: string;
+        merchant_logo_path: string | null;
+        merchant_website: string | null;
+        merchant_country: string | null;
+      }
+    | undefined;
+
+  if (!row) {
+    throw new Error("SUBSCRIPTION_NOT_FOUND");
+  }
+
+  const payload = {
+    id: row.sub_id,
+    name: row.sub_name,
+    description: row.sub_desc ?? undefined,
+    billing: {
+      interval: row.sub_interval,
+      price: row.sub_price_cents,
+      currency: row.sub_currency,
+    },
+    category: row.category_name ?? undefined,
+    merchant: {
+      id: row.merchant_id,
+      slug: row.merchant_slug ?? undefined,
+      name: row.merchant_name,
+      logoPath: row.merchant_logo_path ?? undefined,
+      website: row.merchant_website ?? undefined,
+      country: row.merchant_country ?? undefined,
+    },
+  };
+
+  return SubscriptionDetailSchema.parse(payload);
 }

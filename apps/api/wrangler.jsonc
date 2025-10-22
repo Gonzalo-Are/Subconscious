@@ -54,7 +54,10 @@
   "env": {
     "test": {
       "vars": {
-        "OPENAI_MODEL": "gpt-5-mini"
+        "OPENAI_MODEL": "gpt-5-mini",
+        "TYPESENSE_HOST": "jm8wzxv5egcol40tp-1.a1.typesense.net",
+        "TYPESENSE_PORT": 443,
+        "TYPESENSE_PROTOCOL": "https"
       },
       "migrations": [
         {

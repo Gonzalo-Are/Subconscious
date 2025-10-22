@@ -108,6 +108,7 @@ async function handleAssistantToolCalls(
   remaining: number,
   debug: boolean,
 ): Promise<{ toolCallsExecuted: number }> {
+  const TOOL_OUTPUT_TRUNCATE_CHARS = 100_000; // hard limit for individual tool outputs passed back to the model
   let executed = 0;
   let budget = remaining;
   for (const toolCall of toolCalls) {
@@ -119,7 +120,8 @@ async function handleAssistantToolCalls(
           message:
             "You have no tool calls remaining. Do not call tools again. Return your final JSON now.",
         };
-        messages.push({ role: "tool", tool_call_id: toolCall.id, content: JSON.stringify(notice) });
+        const content = truncateText(JSON.stringify(notice), TOOL_OUTPUT_TRUNCATE_CHARS);
+        messages.push({ role: "tool", tool_call_id: toolCall.id, content });
         if (debug) console.log("[Agent] Skipped tool due to budget:", toolCall.type);
         continue;
       }
@@ -129,16 +131,17 @@ async function handleAssistantToolCalls(
         const parsedArgs = rawArgs ? JSON.parse(rawArgs) : {};
         const handler = handlers[name];
         const result = handler ? await handler(parsedArgs) : { error: `Unknown tool: ${name}` };
-        messages.push({ role: "tool", tool_call_id: toolCall.id, content: JSON.stringify(result) });
+        const content = truncateText(JSON.stringify(result), TOOL_OUTPUT_TRUNCATE_CHARS);
+        messages.push({ role: "tool", tool_call_id: toolCall.id, content });
         executed += 1;
         budget -= 1;
       }
     } catch (err) {
-      messages.push({
-        role: "tool",
-        tool_call_id: toolCall.id,
-        content: JSON.stringify({ error: (err as Error)?.message ?? "Tool execution failed" }),
-      });
+      const content = truncateText(
+        JSON.stringify({ error: (err as Error)?.message ?? "Tool execution failed" }),
+        TOOL_OUTPUT_TRUNCATE_CHARS,
+      );
+      messages.push({ role: "tool", tool_call_id: toolCall.id, content });
     }
   }
   return { toolCallsExecuted: executed };

@@ -18,8 +18,9 @@
     "@cerebras/cerebras_cloud_sdk": "^1.50.0",
     "exa-js": "^1.10.2",
     "hono": "^4.9.8",
-    "tldts": "^6.1.32",
     "openai": "^6.5.0",
+    "tldts": "^6.1.32",
+    "typesense": "^2.1.0",
     "zod": "^4.1.11"
   }
 }

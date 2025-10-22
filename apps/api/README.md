@@ -8,6 +8,9 @@ pnpm install
 pnpx wrangler dev --env=test
 ```
 
+## Known issues
+- If the search agent attempts to insert a subscription named with an ID that already exists in the DB, it will overwrite the existing one, and reassign it to the new merchant. IDs are expected to be unique, and scoped per merchant (i.e. using the format <merchant_slug>-<subscription_slug>) to avoid collisions. However, collisions are not detected or handled currently.
+
 ## Endpoint (v1)
 ### Development
 ```
@@ -16,22 +19,29 @@ https://project-bills-api-test.calamari.workers.dev/v1
 
 ## API Routes (v1)
 
-- `GET /v1/subscriptions/autocomplete`
-  - Params: `q` (required), `limit` (default 10, max 20), optional: `country`, `currency`
-  - Current response:
-    ```json
-    []
-    ```
-
-- `GET /v1/subscriptions/search`
-  - Params: `q` (optional), `merchant_id`, `billing_interval`, `price_min`, `price_max`, `category`, `currency`, `limit`, `cursor`, `sort`
-  - Current response:
-    ```json
-    { "items": [], "nextCursor": null }
-    ```
-
 - `GET /v1/subscriptions/{subscriptionId}`
-  - Current response:
+  - Returns: subscription details from the database
+  - Example response (200):
+    ```json
+    {
+      "id": "spotify-family",
+      "name": "Family",
+      "billing": {
+        "interval": "monthly", 
+        "price": 19.99,
+        "currency": "USD"
+      },
+      "merchant": {
+        "id": "db236ebcfe086a117d4005db357c8c646a241f4cee013aa3d45126c8b11ff7c3",
+        "slug": "spotify",
+        "name": "Spotify",
+        "logoPath": "/logos/spotify.com",
+        "website": "https://www.spotify.com",
+        "country": "US"
+      }
+    }
+    ```
+  - Error response (404):
     ```json
     { "error": { "code": "NOT_FOUND", "message": "Not found" } }
     ```
@@ -141,5 +151,14 @@ https://project-bills-api-test.calamari.workers.dev/v1
     { "error": { "code": "INTERNAL_SERVER_ERROR", "message": "Internal server error" } }
     ```
 
-Notes:
-- Subscriptions endpoints currently return stub responses; merchant routes are implemented and return live data.
+
+
+## Search and autocomplete
+Search and autocomplete functionality is powered by Typesense, providing fast search across merchant and subscription data. The search index is automatically kept in sync with the database.
+
+### Typesense details:
+- **Host:** jm8wzxv5egcol40tp-1.a1.typesense.net
+- **Port:** 443
+- **Protocol:** https
+
+For reference, see [here](https://typesense.org/docs/29.0/api/search.html)
