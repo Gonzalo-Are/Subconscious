@@ -17,22 +17,21 @@ async function getClient(env: Env) {
 
 export async function upsertItem(env: Env, item: MerchantWithSubscriptionsResponse) {
   const client = await getClient(env);
+  const merchants = client.collections("merchants").documents();
+  const subscriptions = client.collections("subscriptions").documents();
+
+  await merchants.delete({ filter_by: `slug := ${item.merchant.slug}` });
+  await merchants.upsert(item.merchant);
+
   try {
-    await client.collections("merchants").documents().upsert(item.merchant);
-    await client
-      .collections("subscriptions")
-      .documents()
-      .import(
-        item.subscriptions.map((s) => {
-          return { ...s, merchant_slug: item.merchant.slug };
-        }),
-      );
-  } catch (error) {
-    console.error("Error upserting item", error);
-    const importResults = (error as { importResults?: object[] })?.importResults;
-    console.log(importResults);
-    throw new Error(
-      `${error instanceof Error ? error.message : "Unknown error"} ${JSON.stringify(importResults)}`,
+    await subscriptions.delete({ filter_by: `merchant_slug := ${item.merchant.slug}` });
+    await subscriptions.import(
+      item.subscriptions.map((s) => ({ ...s, merchant_slug: item.merchant.slug })),
+      { action: "upsert" },
     );
+  } catch (err) {
+    const importResults = (err as { importResults?: object[] })?.importResults;
+    const extra = importResults ? ` ${JSON.stringify(importResults)}` : "";
+    throw new Error(`${(err as Error)?.message ?? "Unknown error"}${extra}`);
   }
 }
