@@ -1,5 +1,6 @@
 import { FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 
+<<<<<<< HEAD
 import { Text, View, useTheme } from "@/components/Themed";
 import { useLogosStore } from "@/store/logos";
 import { formatAmountCents, useSubscriptionsStore } from "@/store/subscriptions";
@@ -17,6 +18,16 @@ export default function SubscriptionsScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ gap: 8 }}
         renderItem={({ item }) => <SubscriptionRow item={item} onRemove={() => remove(item.id)} />}
+      />
+
+      <EditSubscriptionModal
+        visible={editModalVisible}
+        onClose={() => setEditModalVisible(false)}
+        onSave={onSave}
+        existingSubs={subscriptions}
+        initialData={selectedSub}
+        saving={saving}
+>>>>>>> 928d11c (fix)
       />
     </View>
   );
