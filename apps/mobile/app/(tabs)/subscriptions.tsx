@@ -1,6 +1,5 @@
 import { FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 
-<<<<<<< HEAD
 import { Text, View, useTheme } from "@/components/Themed";
 import { useLogosStore } from "@/store/logos";
 import { formatAmountCents, useSubscriptionsStore } from "@/store/subscriptions";
@@ -27,7 +26,6 @@ export default function SubscriptionsScreen() {
         existingSubs={subscriptions}
         initialData={selectedSub}
         saving={saving}
->>>>>>> 928d11c (fix)
       />
     </View>
   );
