@@ -3,6 +3,7 @@ import { FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { Text, View, useTheme } from "@/components/Themed";
 import { useLogosStore } from "@/store/logos";
 import { formatAmountCents, useSubscriptionsStore } from "@/store/subscriptions";
+import { FlatList, StyleSheet, TouchableOpacity } from "react-native";
 
 export default function SubscriptionsScreen() {
   const { colors } = useTheme();

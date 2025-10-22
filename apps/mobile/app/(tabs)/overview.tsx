@@ -55,8 +55,8 @@ export default function OverviewScreen() {
   const avgPerPeriod =
     chartData.length > 0
       ? (subscriptions.reduce((sum, s) => sum + s.amountCents / 100, 0) / chartData.length).toFixed(
-          2,
-        )
+        2,
+      )
       : "0.00";
 
   // Calculate upcoming bills
@@ -278,6 +278,12 @@ const styles = StyleSheet.create({
   upcomingDate: {
     fontSize: 13,
   },
+  input: {
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 8,
+    fontSize: 16,
+  }
 });
 
 function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
