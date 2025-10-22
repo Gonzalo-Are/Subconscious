@@ -7,6 +7,14 @@
   "name": "project-bills-api",
   "main": "src/index.ts",
   "compatibility_date": "2025-09-24",
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.md"
+      ]
+    }
+  ],
   "assets": {
     "binding": "ASSETS",
     "directory": "./public"
@@ -25,7 +33,7 @@
   "migrations": [
     {
       "tag": "v1",
-      "new_classes": [
+      "new_sqlite_classes": [
         "SearchAgent"
       ]
     }
@@ -37,12 +45,21 @@
       "database_id": "4ebc83d3-f893-4190-aec6-3cee4bdac83"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "LOGOS",
+      "bucket_name": "logos"
+    }
+  ],
   "env": {
     "test": {
+      "vars": {
+        "OPENAI_MODEL": "gpt-5-mini"
+      },
       "migrations": [
         {
           "tag": "v1",
-          "new_classes": [
+          "new_sqlite_classes": [
             "SearchAgent"
           ]
         }
@@ -60,6 +77,12 @@
           "binding": "DB",
           "database_name": "merchant_subscription_inventory_test",
           "database_id": "72dd1394-0b34-47bb-990d-549be3e5e19b"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "LOGOS",
+          "bucket_name": "logos-test"
         }
       ]
     }

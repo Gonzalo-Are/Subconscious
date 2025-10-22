@@ -8,12 +8,12 @@ async function upsertMerchant(
   merchant: MerchantWithSubscriptionsResponse["merchant"],
 ): Promise<number> {
   await env.DB.prepare(
-    `INSERT INTO merchants (id, slug, name, logo_url, website, country, deleted_at)
+    `INSERT INTO merchants (id, slug, name, logo_path, website, country, deleted_at)
          VALUES (?, ?, ?, ?, ?, ?, NULL)
          ON CONFLICT(id) DO UPDATE SET
            slug = excluded.slug,
            name = excluded.name,
-           logo_url = excluded.logo_url,
+           logo_path = excluded.logo_path,
            website = excluded.website,
            country = excluded.country,
            deleted_at = NULL,
@@ -23,7 +23,7 @@ async function upsertMerchant(
       merchant.id,
       merchant.slug ?? null,
       merchant.name,
-      merchant.logoUrl ?? null,
+      merchant.logoPath ?? null,
       merchant.website ?? null,
       merchant.country ?? null,
     )

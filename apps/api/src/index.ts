@@ -1,12 +1,14 @@
 import { Hono } from "hono";
-import { merchants } from "./routes/merchants.js";
-import { subscriptions } from "./routes/subscriptions.js";
+import { logos } from "./routes/logos";
+import { merchants } from "./routes/merchants";
+import { subscriptions } from "./routes/subscriptions";
 
 const app = new Hono<{ Bindings: Env }>();
 const v1 = new Hono();
 
 v1.route("/subscriptions", subscriptions);
 v1.route("/merchants", merchants);
+v1.route("/logos", logos);
 
 app.route("/v1", v1);
 

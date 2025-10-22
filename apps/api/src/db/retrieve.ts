@@ -8,7 +8,7 @@ type MerchantRow = {
   id: string;
   slug: string | null;
   name: string;
-  logo_url: string | null;
+  logo_path: string | null;
   website: string | null;
   country: string | null;
   created_at: number;
@@ -25,7 +25,7 @@ type SubscriptionRow = {
 
 async function loadMerchantById(env: Env, merchantId: string): Promise<MerchantRow> {
   const merchantQuery = await env.DB.prepare(
-    `SELECT pk, id, slug, name, logo_url, website, country, created_at, updated_at
+    `SELECT pk, id, slug, name, logo_path, website, country, created_at, updated_at
 		 FROM merchants
 		 WHERE id = ? AND deleted_at IS NULL`,
   )
@@ -103,7 +103,7 @@ export async function retrieve(
       id: merchantRow.id,
       slug: merchantRow.slug ?? undefined,
       name: merchantRow.name,
-      logoUrl: merchantRow.logo_url ?? undefined,
+      logoPath: merchantRow.logo_path ?? undefined,
       website: merchantRow.website ?? undefined,
       country: merchantRow.country ?? undefined,
       categories,

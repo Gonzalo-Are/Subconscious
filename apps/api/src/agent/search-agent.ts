@@ -1,8 +1,14 @@
 import { DurableObject } from "cloudflare:workers";
-import { retrieve, update } from "../db";
-import type { MerchantWithSubscriptionsResponse } from "../schemas";
+import { update as updateDb } from "../db";
+import type {
+  MerchantSubscriptionsListResponse,
+  MerchantWithSubscriptionsResponse,
+} from "../schemas";
+import { runMerchantAgent } from "./runner-merchant";
+import { runSearchAgent } from "./runner-subscriptions";
 
 export class SearchAgent extends DurableObject<Env> {
+  merchantSlug: string | null = null;
   /**
    * The constructor is invoked once upon creation of the Durable Object, i.e. the first call to
    * 	`DurableObjectStub::get` for a given identifier (no-op constructors can be omitted)
@@ -15,26 +21,46 @@ export class SearchAgent extends DurableObject<Env> {
     console.log("SearchAgent constructor");
   }
 
-  async run(): Promise<string> {
-    console.log("SearchAgent run");
-    await this.search("query");
-    await this.save();
-    return "Run complete";
+  async run(merchantSlug?: string): Promise<MerchantWithSubscriptionsResponse> {
+    this.merchantSlug = merchantSlug ?? this.merchantSlug;
+    if (!this.merchantSlug) {
+      throw new Error("Merchant name is required");
+    }
+    const response = await this.search(this.merchantSlug);
+    await this.save(response);
+    return response;
   }
 
-  async search(query: string): Promise<string> {
-    console.log("SearchAgent search", query);
-    return "Search result";
+  async search(merchantSlug: string): Promise<MerchantWithSubscriptionsResponse> {
+    const [merchant, subs] = await Promise.all([
+      runMerchantAgent(this.env, this.ctx.id.toString(), merchantSlug, {
+        maxCycles: 6,
+        maxToolCalls: 3,
+        debug: true,
+      }),
+      runSearchAgent(this.env, merchantSlug, { maxCycles: 8, maxToolCalls: 4, debug: true }),
+    ]);
+    return {
+      merchant: {
+        ...merchant,
+        counts: { subscriptions: subs.items.length },
+      },
+      subscriptions: subs.items,
+    };
   }
 
-  async save(): Promise<boolean> {
-    console.log("SearchAgent save");
-    return true;
+  async save(response: MerchantWithSubscriptionsResponse): Promise<boolean> {
+    let wasSuccessful = false;
+    try {
+      await updateDb(this.env, response);
+      wasSuccessful = true;
+    } catch (err) {
+      console.error("SearchAgent save failed", err);
+    }
+    return wasSuccessful;
   }
 
-  async update(): Promise<string> {
-    console.log("SearchAgent update");
-    await this.run();
-    return "Updated";
+  async update(merchantSlug?: string): Promise<MerchantWithSubscriptionsResponse> {
+    return await this.run(merchantSlug);
   }
 }
