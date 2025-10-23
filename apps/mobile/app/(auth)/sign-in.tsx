@@ -4,7 +4,8 @@ import { View, StyleSheet } from 'react-native';
 export default function SignInPage() {
   return (
     <View style={styles.container}>
-      <SignIn />
+      <SignIn
+      signUpUrl="/sign-up" />
     </View>
   );
 }
