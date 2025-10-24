@@ -61,10 +61,11 @@ export default function OverviewScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Overview</Text>
+      <Text style={styles.header}>📊 Overview</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>This Month</Text>
+      <View style={[styles.card, { backgroundColor: colors.surface }]}>
+        <Text style={styles.cardTitle}>💰 This Month</Text>
+        <Text style={styles.subtitle}>Spending progress for your set budget</Text>
 
         {/* Adds input for budget*/}
 
@@ -89,41 +90,33 @@ export default function OverviewScreen() {
             ]}
           />
         </RNView>
-        <Text>
+        <Text style={styles.valueText}>
           ${spent.toFixed(2)} /{" "}
           {amountCents > 0 ? `$${(amountCents / 100).toFixed(2)}` : "No budget set"}
         </Text>
       </View>
 
       {/* Charts Section */}
+
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Spending Over Time</Text>
+        <Text style={styles.cardTitle}>📈 Spending Over Time</Text>
         {chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={chartData}>
               <XAxis
                 dataKey="date"
                 tickFormatter={(d) => d.slice(5)} // MM-DD only
-                interval="preserveStartEnd"
+                stroke={colors.textMuted}
               />
-              <YAxis />
+              <YAxis stroke={colors.textMuted} />
+
               <Tooltip
                 content={({ active, payload, label }) => {
                   if (!active || !payload || !payload.length) return null;
-
                   const data = payload[0].payload;
-
                   return (
-                    <RNView
-                      style={{
-                        backgroundColor: colors.background,
-                        borderColor: colors.border,
-                        borderWidth: 1,
-                        borderRadius: 8,
-                        padding: 8,
-                      }}
-                    >
-                      <Text style={{ fontWeight: "bold" }}>Date: {label}</Text>
+                    <RNView style={styles.tooltipContainer}>
+                      <Text style={{ fontWeight: "600" }}>📅 {label}</Text>
                       <Text>Total: ${data.total.toFixed(2)}</Text>
                       <Text>New Subscriptions:</Text>
                       {data.subs.map((name: string) => (
@@ -133,11 +126,12 @@ export default function OverviewScreen() {
                   );
                 }}
               />
+
               <Line
                 type="monotone"
                 dataKey="total"
                 stroke={colors.primary}
-                strokeWidth={2}
+                strokeWidth={2.5}
                 dot={{ r: 4 }}
                 activeDot={{ r: 6 }}
               />
@@ -148,32 +142,100 @@ export default function OverviewScreen() {
         )}
       </View>
 
-      <View style={styles.card}>
+      {/* Stats Card */}
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
         <Text style={styles.cardTitle}>Stats</Text>
-        <Text>- Total spending: ${spent.toFixed(2)}</Text>
-        <Text>- Avg per billing date: ${avgPerPeriod}</Text>
-        <Text>- Active subscriptions: {totalSubs}</Text>
+        <RNView style={styles.statsRow}>
+          <RNView style={styles.statItem}>
+            <Text style={styles.statIcon}>💵</Text>
+            <Text style={styles.statLabel}>Total Spending</Text>
+            <Text style={styles.statValue}>${spent.toFixed(2)}</Text>
+          </RNView>
+          <RNView style={[styles.divider, { backgroundColor: colors.border, opacity: 0.2 }]} />
+          <RNView style={styles.statItem}>
+            <Text style={styles.statIcon}>🧾</Text>
+            <Text style={styles.statLabel}>Avg / Billing</Text>
+            <Text style={styles.statValue}>${avgPerPeriod}</Text>
+          </RNView>
+          <RNView style={[styles.divider, { backgroundColor: colors.border, opacity: 0.2 }]} />
+          <RNView style={styles.statItem}>
+            <Text style={styles.statIcon}>🔄</Text>
+            <Text style={styles.statLabel}>Active Subs</Text>
+            <Text style={styles.statValue}>{totalSubs}</Text>
+          </RNView>
+        </RNView>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, gap: 12 },
-  header: { fontSize: 22, fontWeight: "600" },
+  container: { flex: 1, padding: 16, gap: 16 },
+  header: { fontSize: 24, fontWeight: "700" },
   card: {
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    gap: 6,
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginBottom: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.26,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    elevation: 2,
   },
-  cardTitle: { fontSize: 16, fontWeight: "500" },
+  cardTitle: { fontSize: 18, fontWeight: "600", marginBottom: 8 },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 8,
+    fontSize: 16,
+  },
   progressTrack: {
     height: 12,
+    backgroundColor: "#e5e7eb",
     borderRadius: 999,
     overflow: "hidden",
+    marginBottom: 6,
   },
   progressFill: {
-    height: 12,
+    height: "100%",
+    borderRadius: 999,
   },
+  valueText: {
+    fontSize: 16,
+    fontWeight: "500",
+  },
+  tooltipContainer: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+  },
+  statsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 8,
+  },
+  statItem: {
+    flex: 1,
+    alignItems: "center",
+  },
+  statLabel: {
+    fontSize: 14,
+    color: "#6b7280",
+  },
+  statValue: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  subtitle: {
+    fontSize: 13,
+    marginBottom: 6,
+  },
+  divider: {
+    width: 1,
+  },
+  statIcon: { fontSize: 18, marginBottom: 2 },
 });
