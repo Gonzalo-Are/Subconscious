@@ -1,4 +1,4 @@
-import { View as RNView, StyleSheet, TextInput } from "react-native";
+import { View as RNView, ScrollView, StyleSheet, TextInput } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
 
@@ -59,8 +59,18 @@ export default function OverviewScreen() {
         )
       : "0.00";
 
+  // Calculate upcoming bills
+  const upcomingBills = subscriptions
+    .filter((s) => s.lastChargeDate && s.occurrence)
+    .map((s) => ({
+      ...s,
+      nextChargeDate: getNextChargeDate(s.lastChargeDate, s.occurrence),
+    }))
+    .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
+    .slice(0, 3);
+
   return (
-    <View style={styles.container}>
+    <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
       <Text style={styles.header}>📊 Overview</Text>
 
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
@@ -165,7 +175,25 @@ export default function OverviewScreen() {
           </RNView>
         </RNView>
       </View>
-    </View>
+
+      {/*Upcoming bills card*/}
+
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Text style={[styles.cardTitle, { color: colors.text }]}>📅 Upcoming Bills</Text>
+        {upcomingBills.length > 0 ? (
+          upcomingBills.map((sub) => (
+            <RNView key={sub.name} style={styles.upcomingItem}>
+              <Text style={[styles.upcomingName, { color: colors.text }]}>{sub.name}</Text>
+              <Text style={[styles.upcomingDate, { color: colors.textMuted }]}>
+                {sub.nextChargeDate.toLocaleDateString()} - ${(sub.amountCents / 100).toFixed(2)}
+              </Text>
+            </RNView>
+          ))
+        ) : (
+          <Text style={{ color: colors.textMuted }}>No upcoming bills found</Text>
+        )}
+      </View>
+    </ScrollView>
   );
 }
 
@@ -238,4 +266,34 @@ const styles = StyleSheet.create({
     width: 1,
   },
   statIcon: { fontSize: 18, marginBottom: 2 },
+  upcomingItem: {
+    marginTop: 6,
+    paddingVertical: 4,
+    borderBottomWidth: 0.5,
+  },
+  upcomingName: {
+    fontWeight: "600",
+    fontSize: 15,
+  },
+  upcomingDate: {
+    fontSize: 13,
+  },
 });
+
+function getNextChargeDate(lastChargeDate: string, occurrence: string): Date {
+  const date = new Date(lastChargeDate);
+  switch (occurrence.toLowerCase()) {
+    case "weekly":
+      date.setDate(date.getDate() + 7);
+      break;
+    case "monthly":
+      date.setMonth(date.getMonth() + 1);
+      break;
+    case "yearly":
+      date.setFullYear(date.getFullYear() + 1);
+      break;
+    default:
+      date.setMonth(date.getMonth() + 1);
+  }
+  return date;
+}
