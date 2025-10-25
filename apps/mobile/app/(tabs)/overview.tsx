@@ -1,4 +1,4 @@
-import { View as RNView, StyleSheet, TextInput } from "react-native";
+import { View as RNView, ScrollView, StyleSheet, TextInput } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
 
@@ -70,7 +70,7 @@ export default function OverviewScreen() {
     .slice(0, 3);
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
       <Text style={styles.header}>📊 Overview</Text>
 
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
@@ -193,7 +193,7 @@ export default function OverviewScreen() {
           <Text style={{ color: colors.textMuted }}>No upcoming bills found</Text>
         )}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 

@@ -5,6 +5,8 @@ import { useSubscriptionsStore } from "@/store/subscriptions";
 import type { NewSubscriptionInput } from "@/types/subscription";
 import { useMemo, useState } from "react";
 
+import { Ionicons } from "@expo/vector-icons";
+
 export default function HomeScreen() {
   const { colors, tokens } = useTheme();
   const add = useSubscriptionsStore((s) => s.add);
@@ -97,7 +99,16 @@ export default function HomeScreen() {
   }
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Home</Text>
+      <View style={styles.headerContainer}>
+        <Text style={styles.header}>Home</Text>
+        <Ionicons
+          name="notifications-outline"
+          size={24}
+          color={colors.text}
+          style={styles.notificationIcon}
+          onPress={() => console.log("Notifications pressed")}
+        />
+      </View>
 
       <TextInput
         style={[
@@ -186,4 +197,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   buttonText: { fontWeight: "600" },
+  headerContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  notificationIcon: {
+    padding: 4,
+  },
 });
