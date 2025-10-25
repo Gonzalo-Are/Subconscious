@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@azure/core-asynciterator-polyfill": "^1.0.2",
+    "@babel/runtime": "^7.28.4",
     "@clerk/clerk-expo": "^2.16.2",
     "@craftzdog/react-native-buffer": "^6.1.1",
     "@expo/vector-icons": "^15.0.2",
@@ -35,6 +36,9 @@
     "jazz-tools": "^0.18.20",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "react-instantsearch": "^7.17.0",
+    "react-instantsearch-core": "6.40.4",
+    "react-instantsearch-native": "^6.40.4",
     "react-native": "0.81.4",
     "react-native-get-random-values": "^1.11.0",
     "react-native-modal": "^14.0.0-rc.1",
@@ -47,6 +51,7 @@
     "readable-stream": "^4.7.0",
     "recharts": "^3.2.1",
     "styled-components": "^6.1.19",
+    "typesense-instantsearch-adapter": "^2.9.0",
     "zod": "^4.1.11",
     "zustand": "^5.0.8"
   },

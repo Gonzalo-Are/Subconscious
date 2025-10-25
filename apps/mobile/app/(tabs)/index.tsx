@@ -1,189 +1,219 @@
-import { StyleSheet, TextInput, TouchableOpacity } from "react-native";
-
 import { Text, View, useTheme } from "@/components/Themed";
 import { useSubscriptionsStore } from "@/store/subscriptions";
-import type { NewSubscriptionInput } from "@/types/subscription";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Configure, connectHits, connectSearchBox } from "react-instantsearch-core";
+import { InstantSearch } from "react-instantsearch-native";
+import { FlatList, Image, StyleSheet, TextInput, TouchableOpacity } from "react-native";
+import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter";
+
+const TYPESENSE_HOST = process.env.EXPO_PUBLIC_TYPESENSE_HOST ?? "";
+const TYPESENSE_SEARCH_API_KEY = process.env.EXPO_PUBLIC_TYPESENSE_SEARCH_API_KEY ?? "";
+const API_BASE_V1 = process.env.EXPO_PUBLIC_API_BASE_V1 ?? "";
+
+console.log({ TYPESENSE_HOST, TYPESENSE_SEARCH_API_KEY: !!TYPESENSE_SEARCH_API_KEY, API_BASE_V1 });
+
+const logoCache = new Map<string, string>();
+const merchantNameCache = new Map<string, string>();
 
 export default function HomeScreen() {
-  const { colors, tokens } = useTheme();
-  const add = useSubscriptionsStore((s) => s.add);
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
-  const [occurrence, setOccurrence] = useState("");
-  const [lastDate, setLastDate] = useState("");
+  const typesenseAdapter = useMemo(() => {
+    return new TypesenseInstantSearchAdapter({
+      server: {
+        apiKey: TYPESENSE_SEARCH_API_KEY,
+        nodes: [{ host: TYPESENSE_HOST, port: 443, protocol: "https", path: "" }],
+        cacheSearchResultsForSeconds: 120,
+      },
+      additionalSearchParameters: { query_by: "name,merchant_slug" },
+    });
+  }, []);
 
-  const canSubmit = useMemo(() => {
-    return (
-      name.trim().length > 0 &&
-      amount.trim().length > 0 &&
-      occurrence.trim().length > 0 &&
-      lastDate.trim().length > 0
-    );
-  }, [name, amount, occurrence, lastDate]);
+  const searchClient = typesenseAdapter.searchClient;
 
-  function parseAmountToCents(value: string): number | undefined {
-    const normalized = value.replace(/[^0-9.]/gu, "");
-    const num = Number.parseFloat(normalized);
-    if (Number.isNaN(num)) return undefined;
-    return Math.round(num * 100);
-  }
+  const missingConfig = !TYPESENSE_HOST || !TYPESENSE_SEARCH_API_KEY || !API_BASE_V1;
 
-  // VALIDATION RULES
-  function validate(): string | null {
-    if (name.trim().length === 0) return "Name is required";
-
-    const amountCents = parseAmountToCents(amount);
-    if (!amountCents || amountCents <= 0) return "Amount must be a positive number";
-
-    const occ = occurrence.trim().toLowerCase();
-    if (occ !== "weekly" && occ !== "monthly" && occ !== "yearly") {
-      return "Occurrence must be Weekly, Monthly, or Yearly";
-    }
-
-    // Checks date format
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(lastDate.trim())) {
-      return "Date must be in YYYY-MM-DD format";
-    }
-
-    // Parse date
-    const date = new Date(lastDate.trim());
-    if (Number.isNaN(date.getTime())) {
-      return "Invalid date";
-    }
-
-    // Check real date
-    const [year, month, day] = lastDate.trim().split("-").map(Number);
-    if (
-      date.getUTCFullYear() !== year ||
-      date.getUTCMonth() + 1 !== month ||
-      date.getUTCDate() !== day
-    ) {
-      return "Invalid date";
-    }
-
-    // Prevent Future dates
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (date > today) {
-      return "Date cannot be in the future";
-    }
-
-    return null; // valid
-  }
-
-  function onAdd() {
-    //CHECK VALIDATION RULES
-    const error = validate();
-    if (error) {
-      alert(error);
-      return;
-    }
-
-    const amountCents = parseAmountToCents(amount);
-    if (!amountCents) return;
-    const occ = occurrence.trim().toLowerCase() as "weekly" | "monthly" | "yearly";
-    const input: NewSubscriptionInput = {
-      name: name.trim(),
-      amountCents,
-      occurrence: occ,
-      lastChargeDate: lastDate.trim(),
-    };
-    add(input);
-    setName("");
-    setAmount("");
-    setOccurrence("");
-    setLastDate("");
-  }
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Home</Text>
-
-      <TextInput
-        style={[
-          styles.input,
-          {
-            borderColor: colors.border,
-            color: colors.text,
-          },
-        ]}
-        placeholder="Search or type subscription name"
-        placeholderTextColor={colors.textMuted}
-        value={name}
-        onChangeText={setName}
-      />
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>New Subscription</Text>
-        <TextInput
-          style={[styles.field, { borderColor: colors.border, color: colors.text }]}
-          placeholder="Name (e.g., Spotify)"
-          placeholderTextColor={colors.textMuted}
-          value={name}
-          onChangeText={setName}
-        />
-        <TextInput
-          style={[styles.field, { borderColor: colors.border, color: colors.text }]}
-          placeholder="Amount (e.g., 9.99)"
-          keyboardType="decimal-pad"
-          placeholderTextColor={colors.textMuted}
-          value={amount}
-          onChangeText={setAmount}
-        />
-        <TextInput
-          style={[styles.field, { borderColor: colors.border, color: colors.text }]}
-          placeholder="Occurrence (e.g., Monthly)"
-          placeholderTextColor={colors.textMuted}
-          value={occurrence}
-          onChangeText={setOccurrence}
-        />
-        <TextInput
-          style={[styles.field, { borderColor: colors.border, color: colors.text }]}
-          placeholder="Last charge date (YYYY-MM-DD)"
-          placeholderTextColor={colors.textMuted}
-          value={lastDate}
-          onChangeText={setLastDate}
-        />
-      </View>
-
-      <TouchableOpacity
-        disabled={!canSubmit}
-        onPress={onAdd}
-        style={[styles.button, { backgroundColor: colors.primary, opacity: canSubmit ? 1 : 0.5 }]}
-      >
-        <Text style={[styles.buttonText, { color: colors.primaryOn }]}>Add Subscription</Text>
-      </TouchableOpacity>
+      <Text style={styles.header}>Add subscription</Text>
+      {missingConfig ? (
+        <Text style={{ opacity: 0.8 }}>
+          Missing Typesense/API config. Set EXPO_PUBLIC_TYPESENSE_HOST,
+          EXPO_PUBLIC_TYPESENSE_SEARCH_API_KEY and EXPO_PUBLIC_API_BASE_V1.
+        </Text>
+      ) : (
+        <InstantSearch indexName="subscriptions" searchClient={searchClient}>
+          <SearchBoxRN />
+          <Configure hitsPerPage={10} />
+          <HitsList />
+        </InstantSearch>
+      )}
     </View>
   );
 }
 
+type SubscriptionHit = {
+  name: string;
+  merchant_slug?: string;
+  billing?: { price?: number; interval?: "weekly" | "monthly" | "yearly" };
+  [key: string]: unknown;
+};
+
+function HitItem({ hit }: { hit: SubscriptionHit }) {
+  const { colors } = useTheme();
+  const add = useSubscriptionsStore((s) => s.add);
+  const [logoUri, setLogoUri] = useState<string | undefined>();
+  const [merchantName, setMerchantName] = useState<string | undefined>();
+
+  // Resolve billing fields robustly (nested or flattened)
+  const price: number | undefined = (() => {
+    if (typeof hit?.billing?.price === "number") return hit.billing.price;
+    const v = (hit && (hit["billing.price"] as unknown)) as unknown;
+    if (typeof v === "number") return v;
+    if (typeof v === "string") {
+      const n = Number.parseFloat(v);
+      return Number.isFinite(n) ? n : undefined;
+    }
+    return undefined;
+  })();
+
+  const interval: "weekly" | "monthly" | "yearly" | undefined = (() => {
+    const v = hit?.billing?.interval ?? hit?.["billing.interval"];
+    if (v === "weekly" || v === "monthly" || v === "yearly") return v;
+    return undefined;
+  })();
+
+  useEffect(() => {
+    const slug: string | undefined = hit?.merchant_slug;
+    if (!slug || !API_BASE_V1) return;
+    const cached = logoCache.get(slug);
+    if (cached) {
+      setLogoUri(cached);
+      const cachedName = merchantNameCache.get(slug);
+      if (cachedName) setMerchantName(cachedName);
+      // don't return; still attempt to populate missing pieces if needed
+    }
+    let isActive = true;
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE_V1}/merchants/${slug}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const path = data?.merchant?.logoPath as string | undefined;
+        const mname = data?.merchant?.name as string | undefined;
+        if (isActive && path) {
+          const uri = `${API_BASE_V1}${path}`;
+          logoCache.set(slug, uri);
+          setLogoUri(uri);
+        }
+        if (isActive && mname) {
+          merchantNameCache.set(slug, mname);
+          setMerchantName(mname);
+        }
+      } catch {
+        // ignore
+      }
+    })();
+    return () => {
+      isActive = false;
+    };
+  }, [hit?.merchant_slug]);
+
+  const onSelect = () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    const lastChargeDate = `${yyyy}-${mm}-${dd}`;
+    const amountCents = typeof price === "number" ? Math.round(price * 100) : 0;
+    const occ = interval ?? "monthly";
+    add({ name: hit?.name ?? "", amountCents, occurrence: occ, lastChargeDate });
+  };
+
+  const priceText = (() => {
+    if (typeof price === "number") {
+      const p = price.toFixed(2);
+      return interval ? `$${p} / ${interval}` : `$${p}`;
+    }
+    return "";
+  })();
+
+  const metaText = (() => {
+    if (merchantName && priceText) return `${merchantName} • ${priceText}`;
+    if (merchantName) return merchantName;
+    return priceText;
+  })();
+
+  return (
+    <TouchableOpacity onPress={onSelect} style={[styles.hitRow, { borderColor: colors.border }]}>
+      {logoUri ? (
+        <Image source={{ uri: logoUri }} style={styles.logo} />
+      ) : (
+        <View style={[styles.logo, { backgroundColor: colors.surface }]} />
+      )}
+      <View style={styles.hitTextWrap}>
+        <Text style={styles.hitTitle}>{hit?.name}</Text>
+        {!!metaText && (
+          <Text style={[styles.hitSubtitle, { color: colors.textMuted }]}>{metaText}</Text>
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const SearchBoxRN = connectSearchBox(function SearchBoxBase({
+  currentRefinement,
+  refine,
+}: { currentRefinement: string; refine: (value: string) => void }) {
+  const { colors } = useTheme();
+  return (
+    <TextInput
+      style={[styles.searchInput, { borderColor: colors.border, color: colors.text }]}
+      placeholder="Search subscriptions"
+      placeholderTextColor={colors.textMuted}
+      value={currentRefinement}
+      onChangeText={refine}
+      autoCorrect={false}
+      autoCapitalize="none"
+      clearButtonMode="while-editing"
+    />
+  );
+});
+
+const HitsList = connectHits(function HitsBase({ hits }: { hits: SubscriptionHit[] }) {
+  return (
+    <FlatList
+      data={hits}
+      keyExtractor={(item, index) => {
+        const objectID = (item as unknown as { objectID?: string }).objectID;
+        const id = (item as unknown as { id?: string }).id;
+        if (typeof objectID === "string") return objectID;
+        if (typeof id === "string") return id;
+        return String(index);
+      }}
+      renderItem={({ item }) => <HitItem hit={item} />}
+      keyboardShouldPersistTaps="handled"
+    />
+  );
+});
+
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, gap: 12 },
   header: { fontSize: 22, fontWeight: "600" },
-  input: {
+  hitRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+  },
+  searchInput: {
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
+    marginBottom: 4,
   },
-  card: {
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    gap: 8,
-  },
-  cardTitle: { fontSize: 16, fontWeight: "500", marginBottom: 4 },
-  field: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  button: {
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 4,
-  },
-  buttonText: { fontWeight: "600" },
+  logo: { width: 32, height: 32, borderRadius: 6 },
+  hitTextWrap: { flex: 1 },
+  hitTitle: { fontSize: 16, fontWeight: "500" },
+  hitSubtitle: { fontSize: 12 },
 });
