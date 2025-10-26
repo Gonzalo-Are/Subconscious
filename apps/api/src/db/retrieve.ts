@@ -190,3 +190,11 @@ export async function retrieveSubscription(
 
   return SubscriptionDetailSchema.parse(payload);
 }
+
+export async function listMerchantSlugs(env: Env): Promise<string[]> {
+  const query = await env.DB.prepare(
+    "SELECT slug FROM merchants WHERE slug IS NOT NULL AND deleted_at IS NULL ORDER BY slug",
+  ).all();
+  const rows = (query.results ?? []) as Array<{ slug: string }>;
+  return rows.map((r) => r.slug);
+}
