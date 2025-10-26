@@ -6,6 +6,7 @@ import { Stack, Slot, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import "react-native-reanimated";
 import "@/polyfills";
+import { neobrutalism  } from "@clerk/themes";
 
 import { ClerkProvider } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
@@ -14,6 +15,7 @@ import { useAuth } from "@clerk/clerk-expo";
 import { JazzRootProvider, type Props } from "@/components/jazz/provider";
 import { useColorScheme } from "@/components/useColorScheme";
 import { useSubscriptionsStore } from "@/store/subscriptions";
+
 
 SplashScreen.preventAutoHideAsync();
 
@@ -36,7 +38,14 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <ClerkProvider tokenCache={tokenCache}>
+    <ClerkProvider tokenCache={tokenCache}
+    appearance={{
+      variables: {
+          colorPrimary: '#5fc9ac', // blue
+        },
+        baseTheme: neobrutalism,
+      }}
+    >
       <AuthGate segments={segments} />
     </ClerkProvider>
   );
