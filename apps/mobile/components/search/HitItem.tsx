@@ -1,0 +1,69 @@
+import { Text, View, useTheme } from "@/components/Themed";
+import { useMerchantLogo } from "@/hooks/useMerchantLogo";
+import { useSubscriptionsStore } from "@/store/subscriptions";
+import { Image, StyleSheet, TouchableOpacity } from "react-native";
+
+export type SubscriptionHit = {
+  name: string;
+  merchant_slug: string;
+  billing: { price: number; interval: "monthly" | "yearly" };
+  [key: string]: unknown;
+};
+
+export function HitItem({ hit }: { hit: SubscriptionHit }) {
+  const { colors } = useTheme();
+  const add = useSubscriptionsStore((s) => s.add);
+  const { merchantName, logoBase64 } = useMerchantLogo(hit.merchant_slug);
+
+  const price = hit.billing.price;
+  const interval = hit.billing.interval;
+
+  const onSelect = async () => {
+    const today = new Date();
+    const lastChargeDate = today.toISOString().split("T")[0];
+    const amountCents = Math.round(price * 100);
+    const occ = interval ?? "monthly";
+    add({
+      name: hit.name,
+      merchantSlug: hit.merchant_slug,
+      merchantName: merchantName,
+      amountCents,
+      occurrence: occ,
+      lastChargeDate,
+    });
+  };
+
+  const detailText = `${merchantName} • $${price.toFixed(2)} / ${interval}`;
+
+  const source = logoBase64
+    ? ({ uri: `data:image/webp;base64,${logoBase64}` } as const)
+    : undefined;
+
+  return (
+    <TouchableOpacity onPress={onSelect} style={[styles.hitRow, { borderColor: colors.border }]}>
+      {source ? (
+        <Image source={source} style={styles.logo} />
+      ) : (
+        <View style={[styles.logo, { backgroundColor: colors.surface }]} />
+      )}
+      <View style={styles.hitTextWrap}>
+        <Text style={styles.hitTitle}>{hit.name}</Text>
+        <Text style={[styles.hitSubtitle, { color: colors.textMuted }]}>{detailText}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  hitRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+  },
+  logo: { width: 32, height: 32, borderRadius: 6 },
+  hitTextWrap: { flex: 1 },
+  hitTitle: { fontSize: 16, fontWeight: "500" },
+  hitSubtitle: { fontSize: 12 },
+});

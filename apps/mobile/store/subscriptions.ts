@@ -29,6 +29,8 @@ export const useSubscriptionsStore = create<SubscriptionsState>()(
           const newItem: Subscription = {
             id: generateId(),
             name: input.name,
+            merchantSlug: input.merchantSlug,
+            merchantName: input.merchantName,
             amountCents: input.amountCents,
             occurrence: input.occurrence,
             lastChargeDate: input.lastChargeDate,
@@ -49,6 +51,8 @@ export const useSubscriptionsStore = create<SubscriptionsState>()(
               const candidate: Subscription = {
                 ...s,
                 ...changes,
+                merchantSlug: changes.merchantSlug ?? s.merchantSlug,
+                merchantName: changes.merchantName ?? s.merchantName,
                 updatedAt: nowIso(),
               } as Subscription;
               subscriptionSchema.parse(candidate);

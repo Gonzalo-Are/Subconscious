@@ -8,6 +8,8 @@ export const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "Expected 
 export const subscriptionSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  merchantSlug: z.string().min(1).optional(),
+  merchantName: z.string().min(1).optional(),
   amountCents: z.number().int().nonnegative(),
   occurrence: occurrenceSchema,
   lastChargeDate: isoDateSchema,
@@ -19,6 +21,8 @@ export type Subscription = z.infer<typeof subscriptionSchema>;
 
 export const newSubscriptionInputSchema = z.object({
   name: z.string().min(1),
+  merchantSlug: z.string().min(1).optional(),
+  merchantName: z.string().min(1).optional(),
   amountCents: z.number().int().nonnegative(),
   occurrence: occurrenceSchema,
   lastChargeDate: isoDateSchema,
@@ -27,6 +31,8 @@ export type NewSubscriptionInput = z.infer<typeof newSubscriptionInputSchema>;
 
 export const updateSubscriptionInputSchema = z.object({
   name: z.string().min(1).optional(),
+  merchantSlug: z.string().min(1).optional(),
+  merchantName: z.string().min(1).optional(),
   amountCents: z.number().int().nonnegative().optional(),
   occurrence: occurrenceSchema.optional(),
   lastChargeDate: isoDateSchema.optional(),
