@@ -1,6 +1,8 @@
 import { Text, View, useTheme } from "@/components/Themed";
+import AddSubscriptionModal from "@/components/search/AddSubscriptionModal";
 import { useMerchantLogo } from "@/hooks/useMerchantLogo";
 import { useSubscriptionsStore } from "@/store/subscriptions";
+import { useState } from "react";
 import { Image, StyleSheet, TouchableOpacity } from "react-native";
 
 export type SubscriptionHit = {
@@ -14,13 +16,14 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
   const { colors } = useTheme();
   const add = useSubscriptionsStore((s) => s.add);
   const { merchantName, logoBase64 } = useMerchantLogo(hit.merchant_slug);
+  const [open, setOpen] = useState(false);
 
   const price = hit.billing.price;
   const interval = hit.billing.interval;
 
-  const onSelect = async () => {
-    const today = new Date();
-    const lastChargeDate = today.toISOString().split("T")[0];
+  const onSelect = () => setOpen(true);
+
+  const handleConfirm = (lastChargeDate: string) => {
     const amountCents = Math.round(price * 100);
     const occ = interval ?? "monthly";
     add({
@@ -31,6 +34,7 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
       occurrence: occ,
       lastChargeDate,
     });
+    setOpen(false);
   };
 
   const detailText = `${merchantName} • $${price.toFixed(2)} / ${interval}`;
@@ -40,17 +44,28 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
     : undefined;
 
   return (
-    <TouchableOpacity onPress={onSelect} style={[styles.hitRow, { borderColor: colors.border }]}>
-      {source ? (
-        <Image source={source} style={styles.logo} />
-      ) : (
-        <View style={[styles.logo, { backgroundColor: colors.surface }]} />
-      )}
-      <View style={styles.hitTextWrap}>
-        <Text style={styles.hitTitle}>{hit.name}</Text>
-        <Text style={[styles.hitSubtitle, { color: colors.textMuted }]}>{detailText}</Text>
-      </View>
-    </TouchableOpacity>
+    <>
+      <TouchableOpacity onPress={onSelect} style={[styles.hitRow, { borderColor: colors.border }]}>
+        {source ? (
+          <Image source={source} style={styles.logo} />
+        ) : (
+          <View style={[styles.logo, { backgroundColor: colors.surface }]} />
+        )}
+        <View style={styles.hitTextWrap}>
+          <Text style={styles.hitTitle}>{hit.name}</Text>
+          <Text style={[styles.hitSubtitle, { color: colors.textMuted }]}>{detailText}</Text>
+        </View>
+      </TouchableOpacity>
+
+      <AddSubscriptionModal
+        visible={open}
+        onClose={() => setOpen(false)}
+        onConfirm={handleConfirm}
+        hit={hit}
+        merchantName={merchantName}
+        logoBase64={logoBase64}
+      />
+    </>
   );
 }
 
