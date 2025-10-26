@@ -144,3 +144,7 @@ export async function update(env: Env, payload: unknown): Promise<void> {
     await upsertSubscription(env, merchantPk, sub);
   }
 }
+
+export async function removeMerchant(env: Env, ops: { merchantId: string }): Promise<void> {
+  await env.DB.prepare("DELETE FROM merchants WHERE id = ?").bind(ops.merchantId).run();
+}
