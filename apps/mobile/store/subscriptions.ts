@@ -33,7 +33,7 @@ export const useSubscriptionsStore = create<SubscriptionsState>()(
             merchantName: input.merchantName,
             amountCents: input.amountCents,
             occurrence: input.occurrence,
-            lastChargeDate: input.lastChargeDate,
+            firstChargeDate: input.firstChargeDate,
             createdAt: nowIso(),
             updatedAt: nowIso(),
           };
@@ -72,10 +72,7 @@ export const useSubscriptionsStore = create<SubscriptionsState>()(
       {
         name: STORAGE_KEY,
         storage: createJSONStorage(() => AsyncStorage),
-        version: 1,
-        migrate: async (persisted /*, version*/) => {
-          return persisted as unknown as { state: SubscriptionsState };
-        },
+        version: 2,
       },
     ),
     { name: "subscriptions" },

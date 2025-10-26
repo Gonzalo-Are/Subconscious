@@ -12,7 +12,7 @@ export const subscriptionSchema = z.object({
   merchantName: z.string().min(1).optional(),
   amountCents: z.number().int().nonnegative(),
   occurrence: occurrenceSchema,
-  lastChargeDate: isoDateSchema,
+  firstChargeDate: isoDateSchema,
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -25,7 +25,7 @@ export const newSubscriptionInputSchema = z.object({
   merchantName: z.string().min(1).optional(),
   amountCents: z.number().int().nonnegative(),
   occurrence: occurrenceSchema,
-  lastChargeDate: isoDateSchema,
+  firstChargeDate: isoDateSchema,
 });
 export type NewSubscriptionInput = z.infer<typeof newSubscriptionInputSchema>;
 
@@ -35,7 +35,7 @@ export const updateSubscriptionInputSchema = z.object({
   merchantName: z.string().min(1).optional(),
   amountCents: z.number().int().nonnegative().optional(),
   occurrence: occurrenceSchema.optional(),
-  lastChargeDate: isoDateSchema.optional(),
+  firstChargeDate: isoDateSchema.optional(),
 });
 export type UpdateSubscriptionInput = z.infer<typeof updateSubscriptionInputSchema>;
 

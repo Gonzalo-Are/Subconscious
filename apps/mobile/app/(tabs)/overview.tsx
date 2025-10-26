@@ -26,9 +26,9 @@ export default function OverviewScreen() {
     const totalsByDate: Record<string, { total: number; subs: string[] }> = {};
 
     for (const sub of subscriptions) {
-      if (!sub.lastChargeDate) continue;
+      if (!sub.firstChargeDate) continue;
 
-      const date = new Date(sub.lastChargeDate);
+      const date = new Date(sub.firstChargeDate);
       const key = date.toISOString().split("T")[0];
       if (!totalsByDate[key]) {
         totalsByDate[key] = { total: 0, subs: [] };
@@ -61,10 +61,10 @@ export default function OverviewScreen() {
 
   // Calculate upcoming bills
   const upcomingBills = subscriptions
-    .filter((s) => s.lastChargeDate && s.occurrence)
+    .filter((s) => s.firstChargeDate && s.occurrence)
     .map((s) => ({
       ...s,
-      nextChargeDate: getNextChargeDate(s.lastChargeDate, s.occurrence),
+      nextChargeDate: getNextChargeDate(s.firstChargeDate, s.occurrence),
     }))
     .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
     .slice(0, 3);
@@ -153,7 +153,7 @@ export default function OverviewScreen() {
       </View>
 
       {/* Stats Card */}
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
+      <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Text style={styles.cardTitle}>Stats</Text>
         <RNView style={styles.statsRow}>
           <RNView style={styles.statItem}>
@@ -280,20 +280,30 @@ const styles = StyleSheet.create({
   },
 });
 
-function getNextChargeDate(lastChargeDate: string, occurrence: string): Date {
-  const date = new Date(lastChargeDate);
-  switch (occurrence.toLowerCase()) {
-    case "weekly":
-      date.setDate(date.getDate() + 7);
-      break;
-    case "monthly":
-      date.setMonth(date.getMonth() + 1);
-      break;
-    case "yearly":
-      date.setFullYear(date.getFullYear() + 1);
-      break;
-    default:
-      date.setMonth(date.getMonth() + 1);
+function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const candidate = new Date(firstChargeDate);
+  candidate.setHours(0, 0, 0, 0);
+
+  if (candidate.getTime() >= today.getTime()) return candidate;
+
+  const period = (d: Date) => {
+    const occ = (occurrence || "monthly").toLowerCase();
+    if (occ === "weekly") {
+      d.setDate(d.getDate() + 7);
+    } else if (occ === "yearly") {
+      d.setFullYear(d.getFullYear() + 1);
+    } else {
+      d.setMonth(d.getMonth() + 1);
+    }
+  };
+
+  // Advance in steps until we reach today or later
+  // For typical app data, this loop will be small (weeks/months/years)
+  while (candidate.getTime() < today.getTime()) {
+    period(candidate);
   }
-  return date;
+  return candidate;
 }

@@ -32,7 +32,7 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
       merchantName: merchantName,
       amountCents,
       occurrence: occ,
-      lastChargeDate,
+      firstChargeDate: lastChargeDate,
     });
     setOpen(false);
   };
