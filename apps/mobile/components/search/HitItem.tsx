@@ -37,7 +37,7 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
     setOpen(false);
   };
 
-  const detailText = `${merchantName} • $${price.toFixed(2)} / ${interval}`;
+  const detailText = `${merchantName ?? "————"} • $${price.toFixed(2)} / ${interval}`;
 
   const source = logoBase64
     ? ({ uri: `data:image/webp;base64,${logoBase64}` } as const)
