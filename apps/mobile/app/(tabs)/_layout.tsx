@@ -9,6 +9,7 @@ import { useClientOnlyValue } from "@/components/useClientOnlyValue";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { useAuth } from "@clerk/clerk-expo";
+import { SignOutButton } from "../(auth)/SignOutButton";
 
 // Tab Bar icon component
 function TabBarIcon(props: {
@@ -20,24 +21,6 @@ function TabBarIcon(props: {
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
-  const router = useRouter();
-  const { signOut } = useAuth();
-
-  //useAuthRedirect(router);
-
-  const handleLogout = async () => {
-    try {
-      if (Platform.OS === "web") {
-        await AsyncStorage.removeItem("userToken");
-      } else {
-        await SecureStore.deleteItemAsync("userToken");
-      }
-      await signOut();
-      router.replace("/");
-    } catch (error) {
-      console.error("Error while logging out:", error);
-    }
-  };
 
   return (
     <Tabs
@@ -62,16 +45,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
           headerRight: () => (
             <View style={{ flexDirection: "row", gap: 16, marginRight: 10 }}>
-              <Pressable onPress={handleLogout}>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="sign-out"
-                    size={25}
-                    color={Colors[colorScheme ?? "light"].text}
-                    style={{ opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
+              <SignOutButton />
             </View>
           ),
         }}
