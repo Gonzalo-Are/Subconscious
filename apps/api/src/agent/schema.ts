@@ -127,7 +127,7 @@ export const SearchAgentSubscriptionsSchema = {
               name: {
                 type: "string",
                 description:
-                  "Subscription name. Format: <merchant_name> <subscription_name> (<interval>). Note, for the subscription name, keep as short as possible.",
+                  "Subscription name. Format: <merchant_name> <subscription_name> (<interval>). Note, for the subscription name, keep as short as possible. Additionaly, if the subscription name already includes the merchant name, do not include it again.",
               },
               billing: {
                 type: "object",
