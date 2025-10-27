@@ -8,7 +8,7 @@ import {
   missingConfig,
 } from "@/constants/env";
 import { useMemo } from "react";
-import { Configure } from "react-instantsearch-core";
+import { Configure, connectStateResults } from "react-instantsearch-core";
 import { InstantSearch } from "react-instantsearch-native";
 import { StyleSheet } from "react-native";
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter";
@@ -29,7 +29,20 @@ export default function HomeScreen() {
 
   const searchClient = typesenseAdapter.searchClient;
 
-  const missingConfig = !TYPESENSE_HOST || !TYPESENSE_SEARCH_API_KEY || !API_BASE_V1;
+  type SearchState = { query?: string } | undefined;
+  const ConditionalHits = connectStateResults(function ConditionalHitsBase({
+    searchState,
+  }: { searchState: SearchState }) {
+    const query = typeof searchState?.query === "string" ? searchState.query.trim() : "";
+    if (query.length === 0) {
+      return (
+        <View style={{ paddingVertical: 8 }}>
+          <Text style={{ opacity: 0.8 }}>Start typing to search for subscriptions.</Text>
+        </View>
+      );
+    }
+    return <HitsList />;
+  });
 
   return (
     <View style={styles.container}>
@@ -43,7 +56,7 @@ export default function HomeScreen() {
         <InstantSearch indexName="subscriptions" searchClient={searchClient}>
           <SearchBoxRN />
           <Configure hitsPerPage={10} />
-          <HitsList />
+          <ConditionalHits />
         </InstantSearch>
       )}
     </View>
