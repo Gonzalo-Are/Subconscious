@@ -35,3 +35,12 @@ export async function upsertItem(env: Env, item: MerchantWithSubscriptionsRespon
     throw new Error(`${(err as Error)?.message ?? "Unknown error"}${extra}`);
   }
 }
+
+export async function deleteMerchant(env: Env, merchantSlug: string) {
+  const client = await getClient(env);
+  const merchants = client.collections("merchants").documents();
+  const subscriptions = client.collections("subscriptions").documents();
+
+  await merchants.delete({ filter_by: `slug := ${merchantSlug}` });
+  await subscriptions.delete({ filter_by: `merchant_slug := ${merchantSlug}` });
+}

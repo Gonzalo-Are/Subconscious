@@ -124,7 +124,11 @@ export const SearchAgentSubscriptionsSchema = {
                 description:
                   "Unique subscription identifier. Format: <merchant_slug>-<subscription_slug>",
               },
-              name: { type: "string", description: "Subscription name." },
+              name: {
+                type: "string",
+                description:
+                  "Subscription name. Format: <merchant_name> <subscription_name> (<interval>). Note, for the subscription name, keep as short as possible. Additionaly, if the subscription name already includes the merchant name, do not include it again.",
+              },
               billing: {
                 type: "object",
                 description: "Billing details for the subscription.",
@@ -139,7 +143,7 @@ export const SearchAgentSubscriptionsSchema = {
                   price: {
                     type: "number",
                     minimum: 0,
-                    description: "Recurring price for the subscription.",
+                    description: "Recurring price for the subscription. If free, set to 0.",
                   },
                   currency: {
                     type: "string",
