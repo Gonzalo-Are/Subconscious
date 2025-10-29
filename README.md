@@ -100,6 +100,57 @@ For Sprint 2, we plan to begin work on the backend API which will fetch pricing 
 
 
 
+### Sprint #2
+#### Contributions
+
+**Kevin Bryniak** (backend API, DB schema, AI search, autocomplete)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/13) | [BT-16: Define API routes and set up API structure](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-16)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/14) | [BT-65: Define DB schema for merchant inventory and set up DB](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-65)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/19) | [BT-66: Implement methods to read and update merchants/subscriptions from the DB](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-66)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/20) | [BT-18: Implement AI search agent](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-18)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/22) | [BT-17: Implement searching and autocomplete API](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-17)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/27) | [BT-67: Update subscription input form to integrate autocomplete](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-67)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/29) | [BT-70: Improved search experience and subscription adding flow](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-70)
+
+
+**Daniel Chavarria** (overview tab, saved budget, upcoming bills)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/15) | [BT-50: Overview Tab Functionality](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-50)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/18) | [BT-56: Saved Budget input](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-56)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/25) | [BT-59: Make Overview Tab Look Better](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-59)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/26) | [BT-58: Add Upcoming Bill Section to Overview](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-58)
+
+
+**Gonzalo Arenas** (authentication, registration, login/registration UI)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/17) | [BT-52: Connect login to a DB](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-52)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/21) | [BT-40: Implement user registration API](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-40)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/28) | [BT-69: Improve login and registration design](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-69)
+
+
+**Jaden Johnson** (subscriptions UX, UI improvements, duplicates handling)
+
+- Pull Request | [BT-46: Create an edit button on subscription list along with edit screen/modal showing success messages after save/delete](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-46)
+
+- [Pull Request](https://bitbucket.org/cs3398-mon-calamari-f25/project-bills/pull-requests/24) | [BT-62: Add duplicate check before save](https://cs3398-moncalamari-fall.atlassian.net/browse/BT-62)
+
+
+#### Next steps
+For Sprint 3, we will concentrate on finishing the frontend feature set, polishing the UI/UX, and getting the app into a final deployed state. This includes finalizing the Overview and Subscriptions pages, resolving remaining bugs and edge cases, and implementing saving subscriptions to user accounts.
+
+
 ## Setup
 ### Prerequisites
 - **Node.js** 18+ (LTS recommended)
