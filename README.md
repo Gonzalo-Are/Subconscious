@@ -1,5 +1,7 @@
 # bill-tracker 
 
+See the dev branch for the latest code which was demoed.
+
 ![](logo.png)
 
 #### *(better name to come)*
