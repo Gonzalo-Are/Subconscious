@@ -5,8 +5,9 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import "@/polyfills";
+import { JazzAndAuth } from "@/components/jazz/withClerk";
 import Theme from "@/constants/Colors";
-import { ClerkProvider } from "@clerk/clerk-expo";
+import { ClerkProvider, useClerk } from "@clerk/clerk-expo";
 import { useAuth } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
 
@@ -42,7 +43,9 @@ export default function RootLayout() {
         baseTheme: "simple",
       }}
     >
-      <AuthGate segments={segments} />
+      <JazzAndAuth>
+        <AuthGate segments={segments} />
+      </JazzAndAuth>
     </ClerkProvider>
   );
 }

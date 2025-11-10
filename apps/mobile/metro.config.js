@@ -47,4 +47,7 @@ config.resolver.extraNodeModules = {
   "react-native-mmkv": path.resolve(projectRoot, "shims/react-native-mmkv.js"),
 };
 
+// Handle WebAssembly on web
+config.resolver.assetExts = Array.from(new Set([...(config.resolver.assetExts || []), "wasm"]));
+
 module.exports = config;
