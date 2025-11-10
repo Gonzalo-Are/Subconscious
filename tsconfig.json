@@ -11,7 +11,8 @@
     "baseUrl": ".",
     "paths": {
       "@acme/types": ["packages/types/src"],
-      "@acme/api-client": ["packages/api-client/src"]
+      "@acme/api-client": ["packages/api-client/src"],
+      "@project-bills/schemas": ["packages/schemas/src"]
     }
   }
 }
