@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@project-bills/schemas": "workspace:*",
     "@azure/core-asynciterator-polyfill": "^1.0.2",
     "@babel/runtime": "^7.28.4",
     "@bacons/text-decoder": "^0.0.0",

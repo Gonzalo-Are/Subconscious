@@ -6,7 +6,8 @@
     "baseUrl": ".",
     "moduleResolution": "Bundler",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@project-bills/schemas": ["../../packages/schemas/src"]
     },
     "moduleSuffixes": [".web", ".native", ".ios", ".android", ""]
   },
