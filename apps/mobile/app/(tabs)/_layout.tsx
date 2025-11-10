@@ -24,46 +24,55 @@ export default function TabLayout() {
 
   return (
     <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
-        tabBarInactiveTintColor: Colors[colorScheme ?? "light"].tabIconDefault,
-        tabBarStyle: {
-          backgroundColor: Colors[colorScheme ?? "light"].surface,
-          borderTopColor: Colors[colorScheme ?? "light"].border,
-        },
-        headerStyle: {
-          backgroundColor: Colors[colorScheme ?? "light"].surface,
-        },
-        headerTintColor: Colors[colorScheme ?? "light"].text,
-        headerShown: useClientOnlyValue(false, true),
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
-          headerRight: () => (
-            <View style={{ flexDirection: "row", gap: 16, marginRight: 10 }}>
-              <SignOutButton />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="overview"
-        options={{
-          title: "Overview",
-          tabBarIcon: ({ color }) => <TabBarIcon name="pie-chart" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="subscriptions"
-        options={{
-          title: "Subscriptions",
-          tabBarIcon: ({ color }) => <TabBarIcon name="list" color={color} />,
-        }}
-      />
-    </Tabs>
+  screenOptions={{
+    tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+    tabBarInactiveTintColor: Colors[colorScheme ?? "light"].tabIconDefault,
+    tabBarStyle: {
+      backgroundColor: Colors[colorScheme ?? "light"].surface,
+      borderTopColor: Colors[colorScheme ?? "light"].border,
+    },
+    headerStyle: {
+      backgroundColor: Colors[colorScheme ?? "light"].surface,
+    },
+    headerTintColor: Colors[colorScheme ?? "light"].text,
+    headerShown: useClientOnlyValue(false, true),
+  }}
+>
+  <Tabs.Screen
+    name="index"
+    options={{
+      title: "Home",
+      tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
+      headerRight: () => (
+        <View style={{ flexDirection: "row", gap: 16, marginRight: 10 }}>
+          <SignOutButton />
+        </View>
+      ),
+    }}
+  />
+  <Tabs.Screen
+    name="overview"
+    options={{
+      title: "Overview",
+      tabBarIcon: ({ color }) => <TabBarIcon name="pie-chart" color={color} />,
+    }}
+  />
+  <Tabs.Screen
+    name="subscriptions"
+    options={{
+      title: "Subscriptions",
+      tabBarIcon: ({ color }) => <TabBarIcon name="list" color={color} />,
+    }}
+  />
+  <Tabs.Screen
+    name="profile"
+    options={{
+      title: "Profile",
+      tabBarIcon: ({ color }) => <TabBarIcon name="user" color={color} />,
+    }}
+  />
+</Tabs>
+
+    
   );
 }
