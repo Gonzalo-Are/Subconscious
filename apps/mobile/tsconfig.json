@@ -3,9 +3,12 @@
   "compilerOptions": {
     "strict": true,
     "jsx": "react-jsx",
+    "baseUrl": ".",
+    "moduleResolution": "Bundler",
     "paths": {
       "@/*": ["./*"]
-    }
+    },
+    "moduleSuffixes": [".web", ".native", ".ios", ".android", ""]
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }
