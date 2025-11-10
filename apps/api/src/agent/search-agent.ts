@@ -3,7 +3,7 @@ import type {
   MerchantSubscriptionsListResponse,
   MerchantWithSubscriptionsResponse,
 } from "@project-bills/schemas";
-import { upsertItem } from "../../typesense";
+import { upsertItem } from "../../search-index";
 import { update as updateDb } from "../db";
 import { runMerchantAgent } from "./runner-merchant";
 import { runSearchAgent } from "./runner-subscriptions";
