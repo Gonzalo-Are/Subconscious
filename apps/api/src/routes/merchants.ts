@@ -1,7 +1,7 @@
+import { MerchantWithSubscriptionsResponseSchema } from "@project-bills/schemas";
 import { Hono } from "hono";
 import { deleteMerchant as deleteMerchantFromTypesense, upsertItem } from "../../typesense";
 import { listMerchantSlugs, removeMerchant, retrieve, update as updateDb } from "../db";
-import { MerchantWithSubscriptionsResponseSchema } from "../schemas";
 
 export const merchants = new Hono<{ Bindings: Env }>();
 

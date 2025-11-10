@@ -1,5 +1,5 @@
+import { type MerchantDetail, MerchantDetailResponseSchema } from "@project-bills/schemas";
 import type { ResponseFormatJSONSchema } from "openai/resources/shared.mjs";
-import { type MerchantDetail, MerchantDetailResponseSchema } from "../schemas";
 import { getLogo } from "./logo";
 import { type RunAgentOptions, runAgent } from "./runner";
 import { SearchAgentMerchantSchema } from "./schema";
