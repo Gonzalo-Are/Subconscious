@@ -40,6 +40,7 @@
     "jazz-react-native": "^0.14.28",
     "jazz-react-native-media-images": "^0.14.28",
     "jazz-tools": "^0.18.20",
+    "lucide-react-native": "^0.553.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-instantsearch": "^7.17.0",

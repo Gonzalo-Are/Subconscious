@@ -1,4 +1,4 @@
-import { View as RNView, ScrollView, StyleSheet, TextInput } from "react-native";
+import { View as RNView, ScrollView, StyleSheet, TextInput, TouchableOpacity } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
 
@@ -6,6 +6,9 @@ import { useSubscriptionsStore } from "@/store/subscriptions";
 import { useEffect, useMemo, useState } from "react";
 
 import { useBudgetStore } from "@/store/budget";
+
+import { useRouter } from "expo-router";
+import { Bell } from "lucide-react-native";
 
 //charts
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -20,6 +23,8 @@ export default function OverviewScreen() {
   const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
   const spent = subscriptions.reduce((sum, sub) => sum + sub.amountCents / 100, 0);
   const percentUsed = numericBudget > 0 ? Math.min((spent / numericBudget) * 100, 100) : 0;
+
+  const router = useRouter();
 
   // Spending by date
   const chartData = useMemo(() => {
@@ -71,8 +76,13 @@ export default function OverviewScreen() {
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
-      <Text style={styles.header}>📊 Overview</Text>
+      <RNView style={styles.headerRow}>
+        <Text style={styles.header}>📊 Overview</Text>
 
+        <TouchableOpacity onPress={() => router.push("../notifications")}>
+          <Bell size={24} color={colors.text} />
+        </TouchableOpacity>
+      </RNView>
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Text style={styles.cardTitle}>💰 This Month</Text>
         <Text style={styles.subtitle}>Spending progress for your set budget</Text>
@@ -277,6 +287,12 @@ const styles = StyleSheet.create({
   },
   upcomingDate: {
     fontSize: 13,
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
   },
 });
 
