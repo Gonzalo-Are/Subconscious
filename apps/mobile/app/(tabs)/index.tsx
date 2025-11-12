@@ -1,4 +1,5 @@
 import { Text, View, useTheme } from "@/components/Themed";
+import UpcomingSubscriptions from "@/components/UpcomingSubscriptions"; // ✅ Added
 import { HitsList } from "@/components/search/HitsList";
 import { SearchBoxRN } from "@/components/search/SearchBoxRN";
 import {
@@ -59,6 +60,9 @@ export default function HomeScreen() {
           <ConditionalHits />
         </InstantSearch>
       )}
+
+      {/* ✅ New polished section */}
+      <UpcomingSubscriptions />
     </View>
   );
 }
