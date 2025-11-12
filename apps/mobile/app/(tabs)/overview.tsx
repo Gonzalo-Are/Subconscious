@@ -1,4 +1,12 @@
-import { View as RNView, ScrollView, StyleSheet, TextInput, TouchableOpacity } from "react-native";
+import {
+  Alert,
+  Modal,
+  View as RNView,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+} from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
 
@@ -7,8 +15,9 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useBudgetStore } from "@/store/budget";
 
-import { useRouter } from "expo-router";
-import { Bell } from "lucide-react-native";
+import NotificationSettings from "@/components/NotificationSettings";
+import { Bell, Cog } from "lucide-react-native";
+import { useNotificationSettings } from "../../store/notificationSettings";
 
 //charts
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -24,7 +33,7 @@ export default function OverviewScreen() {
   const spent = subscriptions.reduce((sum, sub) => sum + sub.amountCents / 100, 0);
   const percentUsed = numericBudget > 0 ? Math.min((spent / numericBudget) * 100, 100) : 0;
 
-  const router = useRouter();
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Spending by date
   const chartData = useMemo(() => {
@@ -74,13 +83,31 @@ export default function OverviewScreen() {
     .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
     .slice(0, 3);
 
+  // Notification Settings
+  const { enabled, daysBefore } = useNotificationSettings();
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const today = new Date();
+
+    for (const bill of upcomingBills) {
+      const diffDays = (bill.nextChargeDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24);
+
+      if (diffDays <= daysBefore && diffDays >= 0) {
+        Alert.alert("Upcoming Subscription", `${bill.name} renews in ${Math.ceil(diffDays)} days`);
+        break;
+      }
+    }
+  }, [enabled, daysBefore, upcomingBills]);
+
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
       <RNView style={styles.headerRow}>
         <Text style={styles.header}>📊 Overview</Text>
 
-        <TouchableOpacity onPress={() => router.push("../notifications")}>
-          <Bell size={24} color={colors.text} />
+        <TouchableOpacity onPress={() => setSettingsOpen(true)}>
+          <BellSettingsIcon size={24} />
         </TouchableOpacity>
       </RNView>
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
@@ -203,6 +230,51 @@ export default function OverviewScreen() {
           <Text style={{ color: colors.textMuted }}>No upcoming bills found</Text>
         )}
       </View>
+
+      {/* Notification Settings Popup */}
+
+      <Modal
+        visible={settingsOpen}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setSettingsOpen(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+            backgroundColor: "rgba(0,0,0,0.5)",
+          }}
+        >
+          <View
+            style={{
+              width: "85%",
+              backgroundColor: colors.surface,
+              borderRadius: 16,
+              padding: 20,
+            }}
+          >
+            <Text style={{ fontSize: 20, fontWeight: "bold", marginBottom: 16 }}>
+              Notification Settings
+            </Text>
+
+            <NotificationSettings />
+
+            <TouchableOpacity
+              onPress={() => setSettingsOpen(false)}
+              style={{
+                marginTop: 16,
+                padding: 12,
+                backgroundColor: colors.primary,
+                borderRadius: 10,
+              }}
+            >
+              <Text style={{ color: "white", textAlign: "center", fontWeight: "600" }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -322,4 +394,21 @@ function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
     period(candidate);
   }
   return candidate;
+}
+
+export function BellSettingsIcon({ color = "#000", size = 24 }) {
+  return (
+    <View style={{ width: size, height: size }}>
+      <Bell size={size} color={color} />
+      <View
+        style={{
+          position: "absolute",
+          right: -2,
+          bottom: -1,
+        }}
+      >
+        <Cog size={size * 0.65} color={color} />
+      </View>
+    </View>
+  );
 }

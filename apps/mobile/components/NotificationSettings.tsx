@@ -1,9 +1,11 @@
+import { useNotificationSettings } from "@/store/notificationSettings";
 import { useState } from "react";
 import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 
 export default function NotificationSettings() {
-  const [enabled, setEnabled] = useState(false);
-  const [daysBefore, setDaysBefore] = useState("3");
+  const { enabled, daysBefore, setEnabled, setDaysBefore } = useNotificationSettings();
+
+  const [localDays, setLocalDays] = useState(daysBefore.toString());
 
   return (
     <View style={styles.container}>
@@ -19,8 +21,12 @@ export default function NotificationSettings() {
         <TextInput
           style={styles.input}
           keyboardType="numeric"
-          value={daysBefore}
-          onChangeText={setDaysBefore}
+          value={localDays}
+          onChangeText={(t) => {
+            setLocalDays(t);
+            const num = Number(t);
+            if (!Number.isNaN(num)) setDaysBefore(num);
+          }}
         />
       </View>
     </View>
@@ -31,7 +37,7 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     borderRadius: 12,
-    backgroundColor: "#222",
+    backgroundColor: "#d0f0c4ff",
     margin: 16,
   },
   header: {
