@@ -1,0 +1,325 @@
+import { View as RNView, ScrollView, StyleSheet, TextInput, TouchableOpacity } from "react-native";
+
+import { Text, View, useTheme } from "@/components/Themed";
+
+import { useSubscriptionsStore } from "@/store/subscriptions";
+import { useEffect, useMemo, useState } from "react";
+
+import { useBudgetStore } from "@/store/budget";
+
+import { useRouter } from "expo-router";
+import { Bell } from "lucide-react-native";
+
+//charts
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+export default function OverviewScreen() {
+  const { colors } = useTheme();
+  const { amountCents, setBudget } = useBudgetStore();
+  const [inputBudget, setInputBudget] = useState((amountCents / 100).toString());
+
+  const numericBudget = amountCents / 100 || 0;
+
+  const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
+  const spent = subscriptions.reduce((sum, sub) => sum + sub.amountCents / 100, 0);
+  const percentUsed = numericBudget > 0 ? Math.min((spent / numericBudget) * 100, 100) : 0;
+
+  const router = useRouter();
+
+  // Spending by date
+  const chartData = useMemo(() => {
+    const totalsByDate: Record<string, { total: number; subs: string[] }> = {};
+
+    for (const sub of subscriptions) {
+      if (!sub.firstChargeDate) continue;
+
+      const date = new Date(sub.firstChargeDate);
+      const key = date.toISOString().split("T")[0];
+      if (!totalsByDate[key]) {
+        totalsByDate[key] = { total: 0, subs: [] };
+      }
+
+      totalsByDate[key].total += sub.amountCents / 100;
+      totalsByDate[key].subs.push(sub.name);
+    }
+
+    const sorted = Object.entries(totalsByDate)
+      .map(([date, { total, subs }]) => ({ date, total, subs }))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    let runningTotal = 0;
+    const cumulative = sorted.map((entry) => {
+      runningTotal += entry.total;
+      return { date: entry.date, total: runningTotal, subs: entry.subs };
+    });
+
+    return cumulative;
+  }, [subscriptions]);
+
+  const totalSubs = subscriptions.length;
+  const avgPerPeriod =
+    chartData.length > 0
+      ? (subscriptions.reduce((sum, s) => sum + s.amountCents / 100, 0) / chartData.length).toFixed(
+          2,
+        )
+      : "0.00";
+
+  // Calculate upcoming bills
+  const upcomingBills = subscriptions
+    .filter((s) => s.firstChargeDate && s.occurrence)
+    .map((s) => ({
+      ...s,
+      nextChargeDate: getNextChargeDate(s.firstChargeDate, s.occurrence),
+    }))
+    .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
+    .slice(0, 3);
+
+  return (
+    <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
+      <RNView style={styles.headerRow}>
+        <Text style={styles.header}>📊 Overview</Text>
+
+        <TouchableOpacity onPress={() => router.push("../notifications")}>
+          <Bell size={24} color={colors.text} />
+        </TouchableOpacity>
+      </RNView>
+      <View style={[styles.card, { backgroundColor: colors.surface }]}>
+        <Text style={styles.cardTitle}>💰 This Month</Text>
+        <Text style={styles.subtitle}>Spending progress for your set budget</Text>
+
+        {/* Adds input for budget*/}
+
+        <TextInput
+          style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+          keyboardType="numeric"
+          placeholder="Enter budget (e.g., 1000)"
+          placeholderTextColor={colors.textMuted}
+          onChangeText={(text) => {
+            setInputBudget(text);
+            const parsed = Number(text);
+            if (!Number.isNaN(parsed)) setBudget(parsed * 100);
+          }}
+          value={inputBudget}
+        />
+
+        <RNView style={styles.progressTrack}>
+          <RNView
+            style={[
+              styles.progressFill,
+              { width: `${percentUsed}%`, backgroundColor: colors.primary },
+            ]}
+          />
+        </RNView>
+        <Text style={styles.valueText}>
+          ${spent.toFixed(2)} /{" "}
+          {amountCents > 0 ? `$${(amountCents / 100).toFixed(2)}` : "No budget set"}
+        </Text>
+      </View>
+
+      {/* Charts Section */}
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>📈 Spending Over Time</Text>
+        {chartData.length > 0 ? (
+          <ResponsiveContainer width="100%" height={220}>
+            <LineChart data={chartData}>
+              <XAxis
+                dataKey="date"
+                tickFormatter={(d) => d.slice(5)} // MM-DD only
+                stroke={colors.textMuted}
+              />
+              <YAxis stroke={colors.textMuted} />
+
+              <Tooltip
+                content={({ active, payload, label }) => {
+                  if (!active || !payload || !payload.length) return null;
+                  const data = payload[0].payload;
+                  return (
+                    <RNView style={styles.tooltipContainer}>
+                      <Text style={{ fontWeight: "600" }}>📅 {label}</Text>
+                      <Text>Total: ${data.total.toFixed(2)}</Text>
+                      <Text>New Subscriptions:</Text>
+                      {data.subs.map((name: string) => (
+                        <Text key={name}>• {name}</Text>
+                      ))}
+                    </RNView>
+                  );
+                }}
+              />
+
+              <Line
+                type="monotone"
+                dataKey="total"
+                stroke={colors.primary}
+                strokeWidth={2.5}
+                dot={{ r: 4 }}
+                activeDot={{ r: 6 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        ) : (
+          <Text style={{ color: colors.textMuted }}>No data</Text>
+        )}
+      </View>
+
+      {/* Stats Card */}
+      <View style={[styles.card, { backgroundColor: colors.surface }]}>
+        <Text style={styles.cardTitle}>Stats</Text>
+        <RNView style={styles.statsRow}>
+          <RNView style={styles.statItem}>
+            <Text style={styles.statIcon}>💵</Text>
+            <Text style={styles.statLabel}>Total Spending</Text>
+            <Text style={styles.statValue}>${spent.toFixed(2)}</Text>
+          </RNView>
+          <RNView style={[styles.divider, { backgroundColor: colors.border, opacity: 0.2 }]} />
+          <RNView style={styles.statItem}>
+            <Text style={styles.statIcon}>🧾</Text>
+            <Text style={styles.statLabel}>Avg / Billing</Text>
+            <Text style={styles.statValue}>${avgPerPeriod}</Text>
+          </RNView>
+          <RNView style={[styles.divider, { backgroundColor: colors.border, opacity: 0.2 }]} />
+          <RNView style={styles.statItem}>
+            <Text style={styles.statIcon}>🔄</Text>
+            <Text style={styles.statLabel}>Active Subs</Text>
+            <Text style={styles.statValue}>{totalSubs}</Text>
+          </RNView>
+        </RNView>
+      </View>
+
+      {/*Upcoming bills card*/}
+
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Text style={[styles.cardTitle, { color: colors.text }]}>📅 Upcoming Bills</Text>
+        {upcomingBills.length > 0 ? (
+          upcomingBills.map((sub) => (
+            <RNView key={sub.name} style={styles.upcomingItem}>
+              <Text style={[styles.upcomingName, { color: colors.text }]}>{sub.name}</Text>
+              <Text style={[styles.upcomingDate, { color: colors.textMuted }]}>
+                {sub.nextChargeDate.toLocaleDateString()} - ${(sub.amountCents / 100).toFixed(2)}
+              </Text>
+            </RNView>
+          ))
+        ) : (
+          <Text style={{ color: colors.textMuted }}>No upcoming bills found</Text>
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, gap: 16 },
+  header: { fontSize: 24, fontWeight: "700" },
+  card: {
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginBottom: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.26,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  cardTitle: { fontSize: 18, fontWeight: "600", marginBottom: 8 },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 8,
+    fontSize: 16,
+  },
+  progressTrack: {
+    height: 12,
+    backgroundColor: "#e5e7eb",
+    borderRadius: 999,
+    overflow: "hidden",
+    marginBottom: 6,
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 999,
+  },
+  valueText: {
+    fontSize: 16,
+    fontWeight: "500",
+  },
+  tooltipContainer: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+  },
+  statsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 8,
+  },
+  statItem: {
+    flex: 1,
+    alignItems: "center",
+  },
+  statLabel: {
+    fontSize: 14,
+    color: "#6b7280",
+  },
+  statValue: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  subtitle: {
+    fontSize: 13,
+    marginBottom: 6,
+  },
+  divider: {
+    width: 1,
+  },
+  statIcon: { fontSize: 18, marginBottom: 2 },
+  upcomingItem: {
+    marginTop: 6,
+    paddingVertical: 4,
+    borderBottomWidth: 0.5,
+  },
+  upcomingName: {
+    fontWeight: "600",
+    fontSize: 15,
+  },
+  upcomingDate: {
+    fontSize: 13,
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+});
+
+function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const candidate = new Date(firstChargeDate);
+  candidate.setHours(0, 0, 0, 0);
+
+  if (candidate.getTime() >= today.getTime()) return candidate;
+
+  const period = (d: Date) => {
+    const occ = (occurrence || "monthly").toLowerCase();
+    if (occ === "weekly") {
+      d.setDate(d.getDate() + 7);
+    } else if (occ === "yearly") {
+      d.setFullYear(d.getFullYear() + 1);
+    } else {
+      d.setMonth(d.getMonth() + 1);
+    }
+  };
+
+  // Advance in steps until we reach today or later
+  // For typical app data, this loop will be small (weeks/months/years)
+  while (candidate.getTime() < today.getTime()) {
+    period(candidate);
+  }
+  return candidate;
+}
