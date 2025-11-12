@@ -12,7 +12,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@project-bills/schemas": "workspace:*",
     "@azure/core-asynciterator-polyfill": "^1.0.2",
     "@babel/runtime": "^7.28.4",
     "@bacons/text-decoder": "^0.0.0",
@@ -21,6 +20,7 @@
     "@craftzdog/react-native-buffer": "^6.1.1",
     "@expo/vector-icons": "^15.0.2",
     "@op-engineering/op-sqlite": "^15.0.6",
+    "@project-bills/schemas": "workspace:*",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/netinfo": "^11.4.1",
     "@react-navigation/native": "^7.1.8",
@@ -40,7 +40,7 @@
     "jazz-react": "^0.14.28",
     "jazz-react-native": "^0.14.28",
     "jazz-react-native-media-images": "^0.14.28",
-    "jazz-tools": "^0.18.20",
+    "jazz-tools": "^0.19.0",
     "lucide-react-native": "^0.553.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
