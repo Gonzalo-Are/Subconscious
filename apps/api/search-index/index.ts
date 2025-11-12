@@ -1,8 +1,8 @@
-import { Client } from "typesense";
-import type { MerchantWithSubscriptionsResponse } from "../src/schemas";
+import type { MerchantWithSubscriptionsResponse } from "@project-bills/schemas";
+import Typesense from "typesense";
 
 async function getClient(env: Env) {
-  return new Client({
+  return new Typesense.Client({
     nodes: [
       {
         host: env.TYPESENSE_HOST,

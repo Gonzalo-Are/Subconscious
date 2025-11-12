@@ -3,7 +3,7 @@ import {
   MerchantWithSubscriptionsResponseSchema,
   type SubscriptionDetail,
   SubscriptionDetailSchema,
-} from "../schemas.js";
+} from "@project-bills/schemas";
 
 type MerchantRow = {
   pk: number;

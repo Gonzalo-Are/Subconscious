@@ -1,8 +1,8 @@
-import type { ResponseFormatJSONSchema } from "openai/resources/shared.mjs";
 import {
   type MerchantSubscriptionsListResponse,
   MerchantSubscriptionsListResponseSchema,
-} from "../schemas";
+} from "@project-bills/schemas";
+import type { ResponseFormatJSONSchema } from "openai/resources/shared.mjs";
 import { type RunAgentOptions, runAgent } from "./runner";
 import { SearchAgentSubscriptionsSchema } from "./schema";
 

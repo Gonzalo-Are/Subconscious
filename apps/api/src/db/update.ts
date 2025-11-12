@@ -1,7 +1,7 @@
 import {
   type MerchantWithSubscriptionsResponse,
   MerchantWithSubscriptionsResponseSchema,
-} from "../schemas.js";
+} from "@project-bills/schemas";
 
 async function upsertMerchant(
   env: Env,
