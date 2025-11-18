@@ -9,7 +9,12 @@
     "lib": ["ESNext"],
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",
-    "types": ["./worker-configuration.d.ts"],
+    "types": [
+      "./worker-configuration.d.ts",
+      "@cloudflare/workers-types",
+      "@cloudflare/vitest-pool-workers",
+      "vitest"
+    ],
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
