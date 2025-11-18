@@ -6,17 +6,25 @@
     "dev": "wrangler dev",
     "build": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
+    "pretest": "pnpm -w --filter @project-bills/schemas build",
     "lint": "pnpm -w exec biome ci .",
+    "test": "vitest",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.10.8",
     "@cloudflare/workers-types": "^4.20250924.0",
+    "@vitest/runner": "3.2.2",
+    "@vitest/snapshot": "3.2.2",
+    "@vitest/utils": "3.2.2",
+    "@vitest/expect": "3.2.2",
     "typescript": "^5.9.2",
+    "vitest": "3.2.2",
     "wrangler": "^4.40.1"
   },
   "dependencies": {
-    "@project-bills/schemas": "workspace:*",
     "@cerebras/cerebras_cloud_sdk": "^1.50.0",
+    "@project-bills/schemas": "workspace:*",
     "exa-js": "^1.10.2",
     "hono": "^4.9.8",
     "openai": "^6.5.0",
