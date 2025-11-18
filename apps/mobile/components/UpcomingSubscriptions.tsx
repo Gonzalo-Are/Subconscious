@@ -1,5 +1,8 @@
 import { useTheme } from "@/components/Themed";
-import { formatAmountCents, useSubscriptionsStore } from "@/store/subscriptions";
+import { AppAccountSchema } from "@/components/jazz/schema";
+import { formatAmountCents } from "@/lib/money";
+import { subscriptionSchema } from "@/types/subscription";
+import { useAccount } from "jazz-tools/expo";
 import React, { useEffect, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
@@ -13,7 +16,9 @@ interface Subscription {
 
 export default function UpcomingSubscriptions() {
   const { colors } = useTheme();
-  const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
+  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
+  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
+  const subscriptions: Subscription[] = parsed.success ? parsed.data : [];
   const [upcoming, setUpcoming] = useState<Subscription[]>([]);
 
   useEffect(() => {
