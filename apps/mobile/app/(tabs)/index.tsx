@@ -4,6 +4,7 @@ import { HitsList } from "@/components/search/HitsList";
 import { SearchBoxRN } from "@/components/search/SearchBoxRN";
 import {
   API_BASE_V1,
+  JAZZ_API_KEY,
   TYPESENSE_HOST,
   TYPESENSE_SEARCH_API_KEY,
   missingConfig,
@@ -14,7 +15,12 @@ import { InstantSearch } from "react-instantsearch-native";
 import { StyleSheet } from "react-native";
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter";
 
-console.log({ TYPESENSE_HOST, TYPESENSE_SEARCH_API_KEY: !!TYPESENSE_SEARCH_API_KEY, API_BASE_V1 });
+console.log({
+  TYPESENSE_HOST,
+  TYPESENSE_SEARCH_API_KEY: !!TYPESENSE_SEARCH_API_KEY,
+  API_BASE_V1,
+  JAZZ_API_KEY: !!JAZZ_API_KEY,
+});
 
 export default function HomeScreen() {
   const typesenseAdapter = useMemo(() => {

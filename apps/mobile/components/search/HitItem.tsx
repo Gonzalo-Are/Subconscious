@@ -1,7 +1,9 @@
 import { Text, View, useTheme } from "@/components/Themed";
+import { AppAccountSchema } from "@/components/jazz/schema";
 import AddSubscriptionModal from "@/components/search/AddSubscriptionModal";
 import { useMerchantLogo } from "@/hooks/useMerchantLogo";
 import { useSubscriptionsStore } from "@/store/subscriptions";
+import { useAccount } from "jazz-tools/expo";
 import { useState } from "react";
 import { Image, StyleSheet, TouchableOpacity } from "react-native";
 
@@ -17,6 +19,7 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
   const add = useSubscriptionsStore((s) => s.add);
   const { merchantName, logoBase64 } = useMerchantLogo(hit.merchant_slug);
   const [open, setOpen] = useState(false);
+  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
 
   const price = hit.billing.price;
   const interval = hit.billing.interval;
@@ -26,7 +29,7 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
   const handleConfirm = (lastChargeDate: string) => {
     const amountCents = Math.round(price * 100);
     const occ = interval ?? "monthly";
-    add({
+    const newItem = add({
       name: hit.name,
       merchantSlug: hit.merchant_slug,
       merchantName: merchantName,
@@ -34,6 +37,35 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
       occurrence: occ,
       firstChargeDate: lastChargeDate,
     });
+
+    try {
+      if (me.$isLoaded) {
+        const list = me.root.subscriptions;
+        const exists = list.findIndex((s) => s.id === newItem.id) !== -1;
+        if (!exists) {
+          console.log("[Jazz] Pushing subscription to Jazz:", {
+            id: newItem.id,
+            name: newItem.name,
+            amountCents: newItem.amountCents,
+            occurrence: newItem.occurrence,
+            firstChargeDate: newItem.firstChargeDate,
+          });
+          list.$jazz.push(newItem);
+          console.log("[Jazz] Push complete");
+        } else {
+          console.log("[Jazz] Subscription already present in Jazz, skipping push:", newItem.id);
+        }
+        console.log(
+          "[Jazz] Current subscriptions in Jazz:",
+          list.map((s) => ({ id: s.id, name: s.name })),
+        );
+      } else {
+        console.log("[Jazz] Account not loaded yet, skipping push for now");
+      }
+    } catch (e) {
+      console.error("[Jazz] Error pushing subscription to Jazz", e);
+    }
+
     setOpen(false);
   };
 
