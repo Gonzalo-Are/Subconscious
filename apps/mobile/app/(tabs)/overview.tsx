@@ -50,6 +50,7 @@ export default function OverviewScreen() {
   const percentUsed = numericBudget > 0 ? Math.min((spent / numericBudget) * 100, 100) : 0;
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
 
   // Spending by date
   const chartData = useMemo(() => {
@@ -125,6 +126,10 @@ export default function OverviewScreen() {
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
       <RNView style={styles.headerRow}>
         <Text style={styles.header}>📊 Overview</Text>
+
+        <TouchableOpacity onPress={() => setAlertsOpen(true)}>
+          <Bell size={24} color={colors.text} />
+        </TouchableOpacity>
 
         <TouchableOpacity onPress={() => setSettingsOpen(true)}>
           <BellSettingsIcon size={24} />
@@ -283,6 +288,44 @@ export default function OverviewScreen() {
 
             <TouchableOpacity
               onPress={() => setSettingsOpen(false)}
+              style={{
+                marginTop: 16,
+                padding: 12,
+                backgroundColor: colors.primary,
+                borderRadius: 10,
+              }}
+            >
+              <Text style={{ color: "white", textAlign: "center", fontWeight: "600" }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={alertsOpen}
+        animationType="fade"
+        transparent={true}
+        onRequestClose={() => setAlertsOpen(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+            backgroundColor: "rgba(0,0,0,0.5)",
+          }}
+        >
+          <View
+            style={{
+              width: "85%",
+              backgroundColor: colors.surface,
+              borderRadius: 16,
+              padding: 20,
+            }}
+          >
+            <Text style={{ fontSize: 20, fontWeight: "bold", marginBottom: 16 }}>Alerts</Text>
+            <TouchableOpacity
+              onPress={() => setAlertsOpen(false)}
               style={{
                 marginTop: 16,
                 padding: 12,
