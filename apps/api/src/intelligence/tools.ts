@@ -1,6 +1,7 @@
+import type { ChatCompletionTool } from "openai/resources/chat/completions";
 import { searchMerchants } from "../../search-index";
 
-export const tools = [
+export const tools: ChatCompletionTool[] = [
   {
     type: "function",
     function: {
