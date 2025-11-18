@@ -46,9 +46,10 @@ export async function identifyMerchant(env: Env, input: string): Promise<Identif
       content: `You are a merchant identification assistant. Your goal is to identify a merchant from user input and determine if it already exists in the database or if it's a new merchant.
 
 1. Parse the user input to extract a potential merchant name.
-2. Use the 'search_merchants' tool to check if this merchant exists.
+2. Use the 'search_merchants' tool to check if this merchant exists. Keep in mind, the merchant you return must be one which offers some sort of subscription service.
 3. If search results are returned, check if any match the user's intent.
-    - If a match is found, return the existing merchant details.
+    - If a match is found, return the existing merchant details.    
+    - If multiple matches are found, and it's ambiguous, do your best to pick the most likely match.
 4. If no match is found, generate a clean, URL-friendly slug for the new merchant.
 5. If the input is not a valid merchant name (e.g., gibberish, unrelated text), mark it as invalid.
 
