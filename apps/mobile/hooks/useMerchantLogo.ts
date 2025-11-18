@@ -8,6 +8,7 @@ export function useMerchantLogo(slug: string) {
   const upsertLogo = useLogosStore((s) => s.upsert);
 
   useEffect(() => {
+    if (!slug) return;
     const fetchLogo = async () => {
       if (!entry?.logoBase64) {
         try {

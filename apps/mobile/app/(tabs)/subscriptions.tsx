@@ -2,8 +2,8 @@ import { FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
 import { AppAccountSchema } from "@/components/jazz/schema";
+import { useMerchantLogo } from "@/hooks/useMerchantLogo";
 import { formatAmountCents } from "@/lib/money";
-import { useLogosStore } from "@/store/logos";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
 import { useAccount } from "jazz-tools/expo";
 
@@ -49,12 +49,10 @@ function SubscriptionRow({
   onRemove: () => void;
 }) {
   const { colors } = useTheme();
-  const logosBySlug = useLogosStore((s) => s.bySlug);
+  const { merchantName: fetchedName, logoBase64 } = useMerchantLogo(item.merchantSlug ?? "");
 
   const source = (() => {
-    const slug = item.merchantSlug;
-    const entry = slug ? logosBySlug[slug] : undefined;
-    if (entry?.logoBase64) return { uri: `data:image/webp;base64,${entry.logoBase64}` } as const;
+    if (logoBase64) return { uri: `data:image/webp;base64,${logoBase64}` } as const;
     return undefined;
   })();
 
@@ -66,11 +64,7 @@ function SubscriptionRow({
         <View style={[styles.logo, { backgroundColor: colors.surface }]} />
       )}
       <View style={{ flex: 1 }}>
-        <Text style={styles.name}>
-          {item.merchantName ??
-            (item.merchantSlug ? logosBySlug[item.merchantSlug]?.name : undefined) ??
-            item.name}
-        </Text>
+        <Text style={styles.name}>{item.merchantName ?? fetchedName ?? item.name}</Text>
         <Text style={[styles.amount, { color: colors.textMuted }]}>
           {item.merchantName ? `${item.name} · ` : ""}
           {formatAmountCents(item.amountCents)} · {item.occurrence}
