@@ -58,6 +58,7 @@ export default function OverviewScreen() {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
 
   // Spending by date
   const chartData = useMemo(() => {
@@ -374,8 +375,45 @@ export default function OverviewScreen() {
                     Renews in {alert.diffDays} day
                     {alert.diffDays !== 1 ? "s" : ""}
                   </Text>
+
+                  <TouchableOpacity
+                    onPress={() => setDismissedAlerts((prev) => [...prev, alert.name])}
+                    style={{
+                      marginTop: 6,
+                      backgroundColor: "#eee",
+                      paddingVertical: 6,
+                      paddingHorizontal: 10,
+                      borderRadius: 6,
+                      alignSelf: "flex-start",
+                    }}
+                  >
+                    <Text style={{ color: colors.text }}>Dismiss</Text>
+                  </TouchableOpacity>
                 </View>
               ))}
+
+            {enabled && alerts.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setDismissedAlerts([])}
+                style={{
+                  marginTop: 12,
+                  padding: 10,
+                  backgroundColor: "red",
+                  borderRadius: 8,
+                }}
+              >
+                <Text
+                  style={{
+                    color: "white",
+                    textAlign: "center",
+                    fontWeight: "600",
+                  }}
+                >
+                  Clear All Alerts
+                </Text>
+              </TouchableOpacity>
+            )}
+
             <TouchableOpacity
               onPress={() => setAlertsOpen(false)}
               style={{
