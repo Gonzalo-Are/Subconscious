@@ -10,26 +10,42 @@ import {
 
 import { Text, View, useTheme } from "@/components/Themed";
 
-import { useSubscriptionsStore } from "@/store/subscriptions";
 import { useEffect, useMemo, useState } from "react";
 
-import { useBudgetStore } from "@/store/budget";
+import { AppAccountSchema } from "@/components/jazz/schema";
+import { type Subscription, subscriptionSchema } from "@/types/subscription";
+import { useAccount } from "jazz-tools/expo";
 
 import NotificationSettings from "@/components/NotificationSettings";
 import { Bell, Cog } from "lucide-react-native";
-import { useNotificationSettings } from "../../store/notificationSettings";
 
 //charts
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export default function OverviewScreen() {
   const { colors } = useTheme();
-  const { amountCents, setBudget } = useBudgetStore();
-  const [inputBudget, setInputBudget] = useState((amountCents / 100).toString());
+  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
 
-  const numericBudget = amountCents / 100 || 0;
+  const budgetCents = me.$isLoaded ? (me.root.budgetCents ?? 0) : 0;
+  const setBudget = (amount: number) => {
+    if (!me.$isLoaded) return;
+    me.root.$jazz.set("budgetCents", amount);
+  };
 
-  const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
+  const [inputBudget, setInputBudget] = useState((budgetCents / 100).toString());
+
+  useEffect(() => {
+    // Keep input in sync if budget changes elsewhere
+    setInputBudget((budgetCents / 100).toString());
+  }, [budgetCents]);
+
+  const numericBudget = budgetCents / 100 || 0;
+
+  const subscriptionsSource = me.$isLoaded ? me.root.subscriptions : undefined;
+  const subscriptions: Subscription[] = useMemo(() => {
+    const parsed = subscriptionSchema.array().safeParse(subscriptionsSource ?? []);
+    return parsed.success ? parsed.data : [];
+  }, [subscriptionsSource]);
   const spent = subscriptions.reduce((sum, sub) => sum + sub.amountCents / 100, 0);
   const percentUsed = numericBudget > 0 ? Math.min((spent / numericBudget) * 100, 100) : 0;
 
@@ -74,17 +90,21 @@ export default function OverviewScreen() {
       : "0.00";
 
   // Calculate upcoming bills
-  const upcomingBills = subscriptions
-    .filter((s) => s.firstChargeDate && s.occurrence)
-    .map((s) => ({
-      ...s,
-      nextChargeDate: getNextChargeDate(s.firstChargeDate, s.occurrence),
-    }))
-    .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
-    .slice(0, 3);
+  const upcomingBills = useMemo(() => {
+    return subscriptions
+      .filter((s) => s.firstChargeDate && s.occurrence)
+      .map((s) => ({
+        ...s,
+        nextChargeDate: getNextChargeDate(s.firstChargeDate, s.occurrence),
+      }))
+      .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
+      .slice(0, 3);
+  }, [subscriptions]);
 
   // Notification Settings
-  const { enabled, daysBefore } = useNotificationSettings();
+  const notificationSettings = me.$isLoaded ? me.root.notificationSettings : undefined;
+  const enabled = notificationSettings?.$isLoaded ? !!notificationSettings.enabled : false;
+  const daysBefore = notificationSettings?.$isLoaded ? (notificationSettings.daysBefore ?? 3) : 3;
 
   useEffect(() => {
     if (!enabled) return;
@@ -139,7 +159,7 @@ export default function OverviewScreen() {
         </RNView>
         <Text style={styles.valueText}>
           ${spent.toFixed(2)} /{" "}
-          {amountCents > 0 ? `$${(amountCents / 100).toFixed(2)}` : "No budget set"}
+          {budgetCents > 0 ? `$${(budgetCents / 100).toFixed(2)}` : "No budget set"}
         </Text>
       </View>
 
@@ -399,7 +419,7 @@ function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
 export function BellSettingsIcon({ color = "#000", size = 24 }) {
   return (
     <View style={{ width: size, height: size }}>
-      <Bell size={size} color={color} />
+      <Bell size={size} />
       <View
         style={{
           position: "absolute",
@@ -407,7 +427,7 @@ export function BellSettingsIcon({ color = "#000", size = 24 }) {
           bottom: -1,
         }}
       >
-        <Cog size={size * 0.65} color={color} />
+        <Cog size={size * 0.65} />
       </View>
     </View>
   );
