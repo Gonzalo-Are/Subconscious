@@ -41,8 +41,11 @@ export default function OverviewScreen() {
 
   const numericBudget = budgetCents / 100 || 0;
 
-  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
-  const subscriptions: Subscription[] = parsed.success ? parsed.data : [];
+  const subscriptionsSource = me.$isLoaded ? me.root.subscriptions : undefined;
+  const subscriptions: Subscription[] = useMemo(() => {
+    const parsed = subscriptionSchema.array().safeParse(subscriptionsSource ?? []);
+    return parsed.success ? parsed.data : [];
+  }, [subscriptionsSource]);
   const spent = subscriptions.reduce((sum, sub) => sum + sub.amountCents / 100, 0);
   const percentUsed = numericBudget > 0 ? Math.min((spent / numericBudget) * 100, 100) : 0;
 
@@ -87,18 +90,21 @@ export default function OverviewScreen() {
       : "0.00";
 
   // Calculate upcoming bills
-  const upcomingBills = subscriptions
-    .filter((s) => s.firstChargeDate && s.occurrence)
-    .map((s) => ({
-      ...s,
-      nextChargeDate: getNextChargeDate(s.firstChargeDate, s.occurrence),
-    }))
-    .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
-    .slice(0, 3);
+  const upcomingBills = useMemo(() => {
+    return subscriptions
+      .filter((s) => s.firstChargeDate && s.occurrence)
+      .map((s) => ({
+        ...s,
+        nextChargeDate: getNextChargeDate(s.firstChargeDate, s.occurrence),
+      }))
+      .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
+      .slice(0, 3);
+  }, [subscriptions]);
 
   // Notification Settings
-  const enabled = me.$isLoaded ? !!me.root.notificationSettings?.enabled : false;
-  const daysBefore = me.$isLoaded ? (me.root.notificationSettings?.daysBefore ?? 3) : 3;
+  const notificationSettings = me.$isLoaded ? me.root.notificationSettings : undefined;
+  const enabled = notificationSettings?.$isLoaded ? !!notificationSettings.enabled : false;
+  const daysBefore = notificationSettings?.$isLoaded ? (notificationSettings.daysBefore ?? 3) : 3;
 
   useEffect(() => {
     if (!enabled) return;
@@ -413,7 +419,7 @@ function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
 export function BellSettingsIcon({ color = "#000", size = 24 }) {
   return (
     <View style={{ width: size, height: size }}>
-      <Bell size={size} color={color} />
+      <Bell size={size} />
       <View
         style={{
           position: "absolute",
@@ -421,7 +427,7 @@ export function BellSettingsIcon({ color = "#000", size = 24 }) {
           bottom: -1,
         }}
       >
-        <Cog size={size * 0.65} color={color} />
+        <Cog size={size * 0.65} />
       </View>
     </View>
   );
