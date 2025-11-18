@@ -44,3 +44,12 @@ export async function deleteMerchant(env: Env, merchantSlug: string) {
   await merchants.delete({ filter_by: `slug := ${merchantSlug}` });
   await subscriptions.delete({ filter_by: `merchant_slug := ${merchantSlug}` });
 }
+
+export async function searchMerchants(env: Env, query: string) {
+  const client = await getClient(env);
+  return client.collections("merchants").documents().search({
+    q: query,
+    query_by: "name,slug",
+    per_page: 5,
+  });
+}
