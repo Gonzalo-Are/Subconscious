@@ -1,13 +1,23 @@
 import { FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
+import { AppAccountSchema } from "@/components/jazz/schema";
+import { formatAmountCents } from "@/lib/money";
 import { useLogosStore } from "@/store/logos";
-import { formatAmountCents, useSubscriptionsStore } from "@/store/subscriptions";
+import { type Subscription, subscriptionSchema } from "@/types/subscription";
+import { useAccount } from "jazz-tools/expo";
 
 export default function SubscriptionsScreen() {
   const { colors } = useTheme();
-  const items = useSubscriptionsStore((s) => s.subscriptions);
-  const remove = useSubscriptionsStore((s) => s.remove);
+  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
+  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
+  const items: Subscription[] = parsed.success ? parsed.data : [];
+
+  const removeById = (id: string) => {
+    if (!me.$isLoaded) return;
+    const next = items.filter((s) => s.id !== id);
+    me.root.$jazz.set("subscriptions", next);
+  };
 
   return (
     <View style={styles.container}>
@@ -16,7 +26,9 @@ export default function SubscriptionsScreen() {
         data={items}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ gap: 8 }}
-        renderItem={({ item }) => <SubscriptionRow item={item} onRemove={() => remove(item.id)} />}
+        renderItem={({ item }) => (
+          <SubscriptionRow item={item} onRemove={() => removeById(item.id)} />
+        )}
       />
     </View>
   );
