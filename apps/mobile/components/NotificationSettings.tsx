@@ -1,9 +1,23 @@
-import { useNotificationSettings } from "@/store/notificationSettings";
+import { AppAccountSchema } from "@/components/jazz/schema";
+import { useAccount } from "jazz-tools/expo";
 import { useState } from "react";
 import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 
 export default function NotificationSettings() {
-  const { enabled, daysBefore, setEnabled, setDaysBefore } = useNotificationSettings();
+  const me = useAccount(AppAccountSchema, { resolve: { root: { notificationSettings: true } } });
+  const enabled = me.$isLoaded ? !!me.root.notificationSettings?.enabled : false;
+  const daysBefore = me.$isLoaded ? (me.root.notificationSettings?.daysBefore ?? 3) : 3;
+
+  const setEnabled = (v: boolean) => {
+    if (!me.$isLoaded) return;
+    const next = { enabled: v, daysBefore };
+    me.root.$jazz.set("notificationSettings", next);
+  };
+  const setDaysBefore = (v: number) => {
+    if (!me.$isLoaded) return;
+    const next = { enabled, daysBefore: v };
+    me.root.$jazz.set("notificationSettings", next);
+  };
 
   const [localDays, setLocalDays] = useState(daysBefore.toString());
 
