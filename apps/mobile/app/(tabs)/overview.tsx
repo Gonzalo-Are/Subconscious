@@ -24,7 +24,14 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 
 export default function OverviewScreen() {
   const { colors } = useTheme();
-  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
+  const me = useAccount(AppAccountSchema, {
+    resolve: {
+      root: {
+        subscriptions: true,
+        notificationSettings: true,
+      },
+    },
+  });
 
   const budgetCents = me.$isLoaded ? (me.root.budgetCents ?? 0) : 0;
   const setBudget = (amount: number) => {
@@ -122,13 +129,31 @@ export default function OverviewScreen() {
     }
   }, [enabled, daysBefore, upcomingBills]);
 
+  const today = new Date();
+
+  const alerts = enabled
+    ? upcomingBills
+        .map((sub) => {
+          const diffDays = Math.ceil(
+            (sub.nextChargeDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+          );
+
+          return {
+            name: sub.name,
+            diffDays,
+            amount: sub.amountCents / 100,
+          };
+        })
+        .filter((a) => a.diffDays >= 0 && a.diffDays <= daysBefore)
+        .slice(0, 3)
+    : [];
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
       <RNView style={styles.headerRow}>
         <Text style={styles.header}>📊 Overview</Text>
 
         <TouchableOpacity onPress={() => setAlertsOpen(true)}>
-          <Bell size={24} color={colors.text} />
+          <AlertsIcon count={alerts.length} color={colors.text} />
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => setSettingsOpen(true)}>
@@ -324,6 +349,33 @@ export default function OverviewScreen() {
             }}
           >
             <Text style={{ fontSize: 20, fontWeight: "bold", marginBottom: 16 }}>Alerts</Text>
+
+            {!enabled && (
+              <Text style={{ color: colors.textMuted }}>Notifications are turned off.</Text>
+            )}
+
+            {enabled && alerts.length === 0 && (
+              <Text style={{ color: colors.textMuted }}>Notifications are turned off.</Text>
+            )}
+
+            {enabled &&
+              alerts.map((alert) => (
+                <View key={alert.name} style={{ marginBottom: 12 }}>
+                  <Text
+                    style={{
+                      fontWeight: "600",
+                      color: colors.text,
+                      fontSize: 16,
+                    }}
+                  >
+                    {alert.name}
+                  </Text>
+                  <Text style={{ color: colors.textMuted }}>
+                    Renews in {alert.diffDays} day
+                    {alert.diffDays !== 1 ? "s" : ""}
+                  </Text>
+                </View>
+              ))}
             <TouchableOpacity
               onPress={() => setAlertsOpen(false)}
               style={{
@@ -435,10 +487,9 @@ function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const candidate = new Date(firstChargeDate);
+  const [year, month, day] = firstChargeDate.split("-").map(Number);
+  const candidate = new Date(year, month - 1, day);
   candidate.setHours(0, 0, 0, 0);
-
-  if (candidate.getTime() >= today.getTime()) return candidate;
 
   const period = (d: Date) => {
     const occ = (occurrence || "monthly").toLowerCase();
@@ -472,6 +523,40 @@ export function BellSettingsIcon({ color = "#000", size = 24 }) {
       >
         <Cog size={size * 0.65} />
       </View>
+    </View>
+  );
+}
+
+function AlertsIcon({ count, color, size = 24 }) {
+  return (
+    <View style={{ width: size, height: size }}>
+      <Bell size={size} color={color} />
+
+      {count > 0 && (
+        <View
+          style={{
+            position: "absolute",
+            top: -4,
+            right: -4,
+            backgroundColor: "red",
+            borderRadius: 999,
+            width: 16,
+            height: 16,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              color: "white",
+              fontSize: 10,
+              fontWeight: "700",
+            }}
+          >
+            {count}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
