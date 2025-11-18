@@ -13,25 +13,34 @@ import { Text, View, useTheme } from "@/components/Themed";
 import { useEffect, useMemo, useState } from "react";
 
 import { AppAccountSchema } from "@/components/jazz/schema";
-import { useBudgetStore } from "@/store/budget";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
 import { useAccount } from "jazz-tools/expo";
 
 import NotificationSettings from "@/components/NotificationSettings";
 import { Bell, Cog } from "lucide-react-native";
-import { useNotificationSettings } from "../../store/notificationSettings";
 
 //charts
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export default function OverviewScreen() {
   const { colors } = useTheme();
-  const { amountCents, setBudget } = useBudgetStore();
-  const [inputBudget, setInputBudget] = useState((amountCents / 100).toString());
-
-  const numericBudget = amountCents / 100 || 0;
-
   const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
+
+  const budgetCents = me.$isLoaded ? (me.root.budgetCents ?? 0) : 0;
+  const setBudget = (amount: number) => {
+    if (!me.$isLoaded) return;
+    me.root.$jazz.set("budgetCents", amount);
+  };
+
+  const [inputBudget, setInputBudget] = useState((budgetCents / 100).toString());
+
+  useEffect(() => {
+    // Keep input in sync if budget changes elsewhere
+    setInputBudget((budgetCents / 100).toString());
+  }, [budgetCents]);
+
+  const numericBudget = budgetCents / 100 || 0;
+
   const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
   const subscriptions: Subscription[] = parsed.success ? parsed.data : [];
   const spent = subscriptions.reduce((sum, sub) => sum + sub.amountCents / 100, 0);
@@ -88,7 +97,8 @@ export default function OverviewScreen() {
     .slice(0, 3);
 
   // Notification Settings
-  const { enabled, daysBefore } = useNotificationSettings();
+  const enabled = me.$isLoaded ? !!me.root.notificationSettings?.enabled : false;
+  const daysBefore = me.$isLoaded ? (me.root.notificationSettings?.daysBefore ?? 3) : 3;
 
   useEffect(() => {
     if (!enabled) return;
@@ -143,7 +153,7 @@ export default function OverviewScreen() {
         </RNView>
         <Text style={styles.valueText}>
           ${spent.toFixed(2)} /{" "}
-          {amountCents > 0 ? `$${(amountCents / 100).toFixed(2)}` : "No budget set"}
+          {budgetCents > 0 ? `$${(budgetCents / 100).toFixed(2)}` : "No budget set"}
         </Text>
       </View>
 
