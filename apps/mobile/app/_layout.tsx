@@ -11,7 +11,6 @@ import { ClerkProvider, useClerk } from "@clerk/clerk-expo";
 import { useAuth } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
 
-SplashScreen.preventAutoHideAsync();
 
 export const unstable_settings = {
   initialRouteName: "/(tabs)",

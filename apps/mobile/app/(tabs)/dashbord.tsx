@@ -53,9 +53,9 @@ export default function DashboardScreen() {
   const utilization = totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
-
-      {/* Summary */}
+    <ScrollView style={{ flex: 1, backgroundColor: colors.background }}>
+      
+    <View style={styles.grid}>
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>Quick Summary</Text>
 
@@ -70,7 +70,6 @@ export default function DashboardScreen() {
         <Text style={styles.text}>Utilization: {utilization.toFixed(1)}%</Text>
       </View>
 
-      {/* Spending Breakdown */}
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>
           Spending by Subscription
@@ -100,7 +99,6 @@ export default function DashboardScreen() {
         )}
       </View>
 
-      {/* Monthly Trend */}
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>
           Monthly Spending Trend
@@ -120,7 +118,6 @@ export default function DashboardScreen() {
         )}
       </View>
 
-      {/* Top Subscriptions */}
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>Top Subscriptions</Text>
 
@@ -137,6 +134,7 @@ export default function DashboardScreen() {
           <Text style={{ color: colors.textMuted }}>No subscriptions found</Text>
         )}
       </View>
+    </View>
     </ScrollView>
   );
 }
@@ -155,13 +153,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   card: {
+    width: "48%",
     borderRadius: 20,
     paddingVertical: 16,
     paddingHorizontal: 18,
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    marginBottom: 22,
   },
+
   cardTitle: {
     fontSize: 20,
     fontWeight: "600",
@@ -184,5 +183,13 @@ const styles = StyleSheet.create({
   },
   subValue: {
     fontSize: 16,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 22,
+    paddingTop: 20,
+    gap: 20,
   },
 });
