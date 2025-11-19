@@ -1,24 +1,27 @@
-import { ScrollView, StyleSheet, View as RNView } from "react-native";
 import { Text, View, useTheme } from "@/components/Themed";
+import { AppAccountSchema } from "@/components/jazz/schema";
+import { type Subscription, subscriptionSchema } from "@/types/subscription";
+import { useAccount } from "jazz-tools/expo";
 import { useMemo } from "react";
-import { useSubscriptionsStore } from "@/store/subscriptions";
-import { useBudgetStore } from "@/store/budget";
+import { View as RNView, ScrollView, StyleSheet } from "react-native";
 import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
   Bar,
+  BarChart,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
 } from "recharts";
 
 export default function DashboardScreen() {
   const { colors } = useTheme();
-  const subscriptions = useSubscriptionsStore((s) => s.subscriptions);
-  const { amountCents } = useBudgetStore();
+  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
+  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
+  const subscriptions: Subscription[] = parsed.success ? parsed.data : [];
+  const budgetCents = me.$isLoaded ? (me.root.budgetCents ?? 0) : 0;
 
   const spendingByMerchant = useMemo(() => {
     const totals: Record<string, number> = {};
@@ -44,97 +47,90 @@ export default function DashboardScreen() {
       .sort((a, b) => (a.month > b.month ? 1 : -1));
   }, [subscriptions]);
 
-  const topSubs = [...subscriptions]
-    .sort((a, b) => b.amountCents - a.amountCents)
-    .slice(0, 5);
+  const topSubs = [...subscriptions].sort((a, b) => b.amountCents - a.amountCents).slice(0, 5);
 
   const totalSpent = subscriptions.reduce((sum, s) => sum + s.amountCents / 100, 0);
-  const totalBudget = amountCents / 100 || 0;
+  const totalBudget = budgetCents / 100 || 0;
   const utilization = totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }}>
-      
-    <View style={styles.grid}>
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.cardTitle, { color: colors.text }]}>Quick Summary</Text>
+      <View style={styles.grid}>
+        <View
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Text style={[styles.cardTitle, { color: colors.text }]}>Quick Summary</Text>
 
-        <Text style={styles.text}>
-          Total Spending:{" "}
-          <Text style={{ fontWeight: "700", color: colors.text }}>
-            ${totalSpent.toFixed(2)}
+          <Text style={styles.text}>
+            Total Spending:{" "}
+            <Text style={{ fontWeight: "700", color: colors.text }}>${totalSpent.toFixed(2)}</Text>
           </Text>
-        </Text>
 
-        <Text style={styles.text}>Budget: ${totalBudget.toFixed(2)}</Text>
-        <Text style={styles.text}>Utilization: {utilization.toFixed(1)}%</Text>
+          <Text style={styles.text}>Budget: ${totalBudget.toFixed(2)}</Text>
+          <Text style={styles.text}>Utilization: {utilization.toFixed(1)}%</Text>
+        </View>
+
+        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>Spending by Subscription</Text>
+
+          {spendingByMerchant.length > 0 ? (
+            <ResponsiveContainer width="100%" height={260}>
+              <PieChart>
+                <Pie
+                  data={spendingByMerchant}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={60}
+                  outerRadius={100}
+                  paddingAngle={3}
+                  label
+                >
+                  {spendingByMerchant.map((slice, i) => (
+                    <Cell key={slice.name} fill={COLORS[i % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <Text style={{ color: colors.textMuted }}>No data yet</Text>
+          )}
+        </View>
+
+        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>Monthly Spending Trend</Text>
+
+          {monthlyTrend.length > 0 ? (
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart data={monthlyTrend}>
+                <XAxis dataKey="month" stroke={colors.textMuted} />
+                <YAxis stroke={colors.textMuted} />
+                <Tooltip />
+                <Bar dataKey="total" fill={colors.primary} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <Text style={{ color: colors.textMuted }}>No spending data</Text>
+          )}
+        </View>
+
+        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>Top Subscriptions</Text>
+
+          {topSubs.length > 0 ? (
+            topSubs.map((sub) => (
+              <RNView key={sub.name} style={styles.row}>
+                <Text style={[styles.subName, { color: colors.text }]}>{sub.name}</Text>
+                <Text style={[styles.subValue, { color: colors.textMuted }]}>
+                  ${(sub.amountCents / 100).toFixed(2)}
+                </Text>
+              </RNView>
+            ))
+          ) : (
+            <Text style={{ color: colors.textMuted }}>No subscriptions found</Text>
+          )}
+        </View>
       </View>
-
-      <View style={[styles.card, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.cardTitle, { color: colors.text }]}>
-          Spending by Subscription
-        </Text>
-
-        {spendingByMerchant.length > 0 ? (
-          <ResponsiveContainer width="100%" height={260}>
-            <PieChart>
-              <Pie
-                data={spendingByMerchant}
-                dataKey="value"
-                nameKey="name"
-                innerRadius={60}
-                outerRadius={100}
-                paddingAngle={3}
-                label
-              >
-                {spendingByMerchant.map((_, i) => (
-                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-        ) : (
-          <Text style={{ color: colors.textMuted }}>No data yet</Text>
-        )}
-      </View>
-
-      <View style={[styles.card, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.cardTitle, { color: colors.text }]}>
-          Monthly Spending Trend
-        </Text>
-
-        {monthlyTrend.length > 0 ? (
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={monthlyTrend}>
-              <XAxis dataKey="month" stroke={colors.textMuted} />
-              <YAxis stroke={colors.textMuted} />
-              <Tooltip />
-              <Bar dataKey="total" fill={colors.primary} />
-            </BarChart>
-          </ResponsiveContainer>
-        ) : (
-          <Text style={{ color: colors.textMuted }}>No spending data</Text>
-        )}
-      </View>
-
-      <View style={[styles.card, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.cardTitle, { color: colors.text }]}>Top Subscriptions</Text>
-
-        {topSubs.length > 0 ? (
-          topSubs.map((sub) => (
-            <RNView key={sub.name} style={styles.row}>
-              <Text style={[styles.subName, { color: colors.text }]}>{sub.name}</Text>
-              <Text style={[styles.subValue, { color: colors.textMuted }]}>
-                ${(sub.amountCents / 100).toFixed(2)}
-              </Text>
-            </RNView>
-          ))
-        ) : (
-          <Text style={{ color: colors.textMuted }}>No subscriptions found</Text>
-        )}
-      </View>
-    </View>
     </ScrollView>
   );
 }
@@ -145,7 +141,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     paddingTop: 20,
     gap: 20,
-    flexDirection: 'row',
+    flexDirection: "row",
   },
   header: {
     fontSize: 32,
