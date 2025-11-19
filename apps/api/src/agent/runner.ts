@@ -8,7 +8,7 @@ import { buildPrompt } from "./prompt";
 import { crawl as exaCrawl, search as exaSearch, openAiFunctionTools } from "./tools/exa";
 
 // helper function to truncate text to a maximum length
-function truncateText(value: string | null | undefined, max = 200): string {
+export function truncateText(value: string | null | undefined, max = 200): string {
   if (!value) return "";
   return value.length > max ? `${value.slice(0, max)}…` : value;
 }
@@ -32,7 +32,7 @@ function createToolHandlers(env: Env): Record<string, (args: unknown) => Promise
 }
 
 // function calls can return large amounts of data, so we truncate the previous tool outputs to avoid overloading the context limit for the model
-function truncatePreviousToolOutputs(
+export function truncatePreviousToolOutputs(
   messages: ChatCompletionMessageParam[],
   previousCycleToolCallIds: Set<string>,
   maxChars: number,
@@ -49,7 +49,7 @@ function truncatePreviousToolOutputs(
 }
 
 // the model is expected to return a JSON object, however in case it returns some text as well, we try to extract only the JSON part
-function parseModelJson(content: string): unknown {
+export function parseModelJson(content: string): unknown {
   try {
     return JSON.parse(content);
   } catch {
@@ -63,7 +63,7 @@ function parseModelJson(content: string): unknown {
 }
 
 // to notify the model that is it making too many tool calls, we inject system messages notifying it as it approches the tool call limit
-function injectBudgetWarnings(
+export function injectBudgetWarnings(
   messages: ChatCompletionMessageParam[],
   remaining: number,
   warnAtRemaining: number[],
