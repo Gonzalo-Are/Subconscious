@@ -23,7 +23,7 @@ export default function TabLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <Tabs
+ <Tabs
   screenOptions={{
     tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
     tabBarInactiveTintColor: Colors[colorScheme ?? "light"].tabIconDefault,
@@ -50,6 +50,7 @@ export default function TabLayout() {
       ),
     }}
   />
+
   <Tabs.Screen
     name="overview"
     options={{
@@ -57,6 +58,7 @@ export default function TabLayout() {
       tabBarIcon: ({ color }) => <TabBarIcon name="pie-chart" color={color} />,
     }}
   />
+
   <Tabs.Screen
     name="subscriptions"
     options={{
@@ -64,6 +66,15 @@ export default function TabLayout() {
       tabBarIcon: ({ color }) => <TabBarIcon name="list" color={color} />,
     }}
   />
+
+  <Tabs.Screen
+    name="dashbord"
+    options={{
+      title: "Dashboard",
+      tabBarIcon: ({ color }) => <TabBarIcon name="bar-chart" color={color} />, 
+    }}
+  />
+
   <Tabs.Screen
     name="profile"
     options={{
