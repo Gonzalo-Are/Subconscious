@@ -5,10 +5,18 @@ import { TextInput } from "react-native";
 export const SearchBoxRN = connectSearchBox(function SearchBoxBase({
   currentRefinement,
   refine,
-}: { currentRefinement: string; refine: (value: string) => void }) {
+  autoFocus,
+  inputRef,
+}: {
+  currentRefinement: string;
+  refine: (value: string) => void;
+  autoFocus?: boolean;
+  inputRef?: React.RefObject<TextInput>;
+}) {
   const { colors } = useTheme();
   return (
     <TextInput
+      ref={inputRef}
       style={{
         borderWidth: 1,
         borderRadius: 8,
@@ -25,6 +33,7 @@ export const SearchBoxRN = connectSearchBox(function SearchBoxBase({
       autoCorrect={false}
       autoCapitalize="none"
       clearButtonMode="while-editing"
+      autoFocus={!!autoFocus}
     />
   );
 });
