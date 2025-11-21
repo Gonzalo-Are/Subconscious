@@ -21,20 +21,22 @@ function TabBarIcon(props: {
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const scheme = (colorScheme ?? "light") as "light" | "dark";
+
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
-        tabBarInactiveTintColor: Colors[colorScheme ?? "light"].tabIconDefault,
+        tabBarActiveTintColor: Colors[scheme].tint,
+        tabBarInactiveTintColor: Colors[scheme].tabIconDefault,
         tabBarStyle: {
-          backgroundColor: Colors[colorScheme ?? "light"].surface,
-          borderTopColor: Colors[colorScheme ?? "light"].border,
+          backgroundColor: Colors[scheme].surface,
+          borderTopColor: Colors[scheme].border,
         },
         headerStyle: {
-          backgroundColor: Colors[colorScheme ?? "light"].surface,
+          backgroundColor: Colors[scheme].surface,
         },
-        headerTintColor: Colors[colorScheme ?? "light"].text,
+        headerTintColor: Colors[scheme].text,
         headerShown: useClientOnlyValue(false, true),
       }}
     >
@@ -93,3 +95,10 @@ export default function TabLayout() {
     </Tabs>
   );
 }
+<Tabs.Screen
+name="settings"
+options={{
+  title: "Settings",
+  tabBarIcon: ({ color }) => <TabBarIcon name="cog" color={color} />,
+}}
+/>
