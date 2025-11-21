@@ -1,13 +1,10 @@
 import { Text, View, useTheme } from "@/components/Themed";
+import DeepSearchPanel from "@/components/deep-search/DeepSearchPanel";
+import NoResultsActions from "@/components/deep-search/NoResultsActions";
 import { HitsList } from "@/components/search/HitsList";
 import { SearchBoxRN } from "@/components/search/SearchBoxRN";
-import {
-  API_BASE_V1,
-  JAZZ_API_KEY,
-  TYPESENSE_HOST,
-  TYPESENSE_SEARCH_API_KEY,
-  missingConfig,
-} from "@/constants/env";
+import { TYPESENSE_HOST, TYPESENSE_SEARCH_API_KEY, missingConfig } from "@/constants/env";
+import { useDeepSearch } from "@/lib/deep-search";
 import { useIsFocused } from "@react-navigation/native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Configure, connectSearchBox, connectStateResults } from "react-instantsearch-core";
@@ -133,6 +130,13 @@ export default function SearchScreen() {
   const searchClient = typesenseAdapter.searchClient;
   const inputRef = useRef<TextInput>(null);
   const isFocused = useIsFocused();
+  const {
+    state: deepSearch,
+    start: startDeepSearch,
+    retry: retryDeepSearch,
+    dismiss: dismissDeepSearch,
+  } = useDeepSearch();
+  const [instantKey, setInstantKey] = useState(0);
 
   useEffect(() => {
     if (isFocused) {
@@ -151,6 +155,37 @@ export default function SearchScreen() {
     return <HitsList />;
   });
 
+  const AutoDismissDeepSearchOnTyping = connectStateResults(
+    function AutoDismissDeepSearchOnTypingBase({
+      searchState,
+    }: {
+      searchState: SearchState;
+    }) {
+      const lastQueryRef = useRef<string | undefined>(undefined);
+      useEffect(() => {
+        const query = typeof searchState?.query === "string" ? searchState.query.trim() : "";
+        if (
+          deepSearch.status === "failed" &&
+          lastQueryRef.current !== undefined &&
+          query !== lastQueryRef.current
+        ) {
+          dismissDeepSearch();
+        }
+        lastQueryRef.current = query;
+      }, [searchState?.query]);
+      return null;
+    },
+  );
+
+  function refreshResults() {
+    // force InstantSearch to remount to fetch fresh results
+    try {
+      // @ts-expect-error typesense adapter exposes clearCache
+      searchClient.clearCache?.();
+    } catch {}
+    setInstantKey((k) => k + 1);
+  }
+
   return (
     <View style={styles.container}>
       {missingConfig ? (
@@ -159,13 +194,28 @@ export default function SearchScreen() {
           EXPO_PUBLIC_TYPESENSE_SEARCH_API_KEY and EXPO_PUBLIC_API_BASE_V1.
         </Text>
       ) : (
-        <InstantSearch indexName="subscriptions" searchClient={searchClient}>
+        <InstantSearch key={instantKey} indexName="subscriptions" searchClient={searchClient}>
           <SearchBoxRN autoFocus inputRef={inputRef} />
           <Configure hitsPerPage={10} />
           <PopularSearches />
+          <AutoDismissDeepSearchOnTyping />
           <ConditionalResults />
+          <NoResultsActions
+            onDeepSearch={startDeepSearch}
+            isRunning={deepSearch.status === "running"}
+            hidden={deepSearch.status !== "idle"}
+          />
         </InstantSearch>
       )}
+      {/* Deep search status panel */}
+      {deepSearch.status !== "idle" ? (
+        <DeepSearchPanel
+          state={deepSearch}
+          onRetry={retryDeepSearch}
+          onRefresh={refreshResults}
+          onDismiss={dismissDeepSearch}
+        />
+      ) : null}
     </View>
   );
 }
