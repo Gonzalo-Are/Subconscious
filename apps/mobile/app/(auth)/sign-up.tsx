@@ -16,5 +16,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center', // Centers content vertically
     alignItems: 'center', // Centers content horizontally
     padding: 20, // Optional: Add some padding if you need space around the content
+    backgroundColor: '#5fc9ac',
   },
 });
