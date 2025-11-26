@@ -57,7 +57,7 @@ jobs:
 
       - slack/notify:
           event: pass
-          channel: "C09FPNL0KFZ"
+          channel: "C099AG2A02K"
           custom: |
             {
               "text": "✅ Cloudflare Pages deploy for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nLinks: ${DEPLOY_URLS:-N/A}\nCommit: ${CIRCLE_SHA1:0:7}"
