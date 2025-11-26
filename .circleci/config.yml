@@ -41,7 +41,7 @@ jobs:
           name: Deploy to Cloudflare Pages (wrangler)
           working_directory: apps/mobile
           command: |
-            pnpm dlx wrangler@3 pages deploy dist \
+            pnpm dlx wrangler@4 pages deploy dist \
               --project-name="${CLOUDFLARE_PAGES_PROJECT_NAME}" \
               --branch="${CIRCLE_BRANCH}"
 
