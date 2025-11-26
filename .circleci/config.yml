@@ -63,6 +63,14 @@ jobs:
               "text": "✅ Cloudflare Pages deploy for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nLinks: ${DEPLOY_URLS:-N/A}\nCommit: ${CIRCLE_SHA1:0:7}"
             }
 
+      - slack/notify:
+          event: fail
+          channel: "C099AG2A02K"
+          custom: |
+            {
+              "text": "❌ Build failed for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nCommit: ${CIRCLE_SHA1:0:7}\nJob: $CIRCLE_JOB\nSee: $CIRCLE_BUILD_URL"
+            }
+
 workflows:
   mobile-web-deploy:
     jobs:
