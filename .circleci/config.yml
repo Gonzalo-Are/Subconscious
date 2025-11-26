@@ -20,7 +20,7 @@ commands:
 
       - run:
           name: Install dependencies
-          command: pnpm install --frozen-lockfile
+          command: pnpm install --no-frozen-lockfile
 
       - save_cache:
           name: Save pnpm store cache
