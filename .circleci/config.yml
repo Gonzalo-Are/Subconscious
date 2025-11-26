@@ -90,7 +90,7 @@ jobs:
           name: Deploy API to Cloudflare Workers
           working_directory: apps/api
           command: |
-            pnpm exec wrangler deploy | tee /tmp/api_deploy.out
+            pnpm exec wrangler deploy --env=test | tee /tmp/api_deploy.out
 
       - run:
           name: Extract API deployment URL
