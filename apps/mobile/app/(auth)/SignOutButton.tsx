@@ -1,19 +1,18 @@
 import Theme from "@/constants/Colors";
+import { useAuth } from "@clerk/clerk-expo";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useRouter } from "expo-router";
-import { useIsAuthenticated, useLogOut } from "jazz-tools/expo";
 import { Pressable } from "react-native";
 
 export function SignOutButton() {
   const router = useRouter();
-  const isAuthenticated = useIsAuthenticated();
-  const logOut = useLogOut();
+  const { isSignedIn, signOut, isLoaded } = useAuth();
 
-  if (isAuthenticated) {
+  if (isLoaded && isSignedIn) {
     return (
       <Pressable
         onPress={async () => {
-          await logOut();
+          await signOut();
           router.replace("/(auth)/sign-in");
         }}
       >
