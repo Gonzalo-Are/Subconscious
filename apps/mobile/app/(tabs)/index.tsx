@@ -66,7 +66,7 @@ export default function HomeScreen() {
           <ConditionalHits />
         </InstantSearch>
       )}
-
+      <Text>CircleCI Test</Text>
       {/* ✅ New polished section */}
       <UpcomingSubscriptions />
     </View>
