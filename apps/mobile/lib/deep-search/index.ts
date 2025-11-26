@@ -1,5 +1,5 @@
 import { API_BASE_V1 } from "@/constants/env";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 export type DeepSearchState =
   | { status: "idle" }
@@ -44,9 +44,14 @@ export async function deepSearchRequest(query: string): Promise<unknown> {
 
 export function useDeepSearch() {
   const [state, setState] = useState<DeepSearchState>({ status: "idle" });
+  const isRunningRef = useRef(false);
 
   const start = useCallback(async (query: string) => {
-    setState((s) => (s.status === "running" ? s : { status: "running", query }));
+    if (isRunningRef.current) {
+      return;
+    }
+    isRunningRef.current = true;
+    setState({ status: "running", query });
     try {
       const data = await deepSearchRequest(query);
       setState({ status: "succeeded", query, result: data });
@@ -54,6 +59,7 @@ export function useDeepSearch() {
       const message = (err as Error)?.message ?? "Unknown error";
       setState({ status: "failed", query, error: message });
     }
+    isRunningRef.current = false;
   }, []);
 
   const retry = useCallback(() => {
