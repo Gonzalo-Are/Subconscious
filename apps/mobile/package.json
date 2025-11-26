@@ -79,7 +79,11 @@
   },
   "jest": {
     "preset": "jest-expo",
-    "setupFilesAfterEnv": []
+    "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"],
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/$1",
+      "\\.(css|scss)$": "<rootDir>/__mocks__/styleMock.js"
+    }
   },
   "private": true
 }
