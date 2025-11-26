@@ -23,7 +23,6 @@ export default function TabLayout() {
   const colorScheme = useColorScheme();
   const scheme = (colorScheme ?? "light") as "light" | "dark";
 
-
   return (
     <Tabs
       screenOptions={{
@@ -95,10 +94,3 @@ export default function TabLayout() {
     </Tabs>
   );
 }
-<Tabs.Screen
-name="settings"
-options={{
-  title: "Settings",
-  tabBarIcon: ({ color }) => <TabBarIcon name="cog" color={color} />,
-}}
-/>
