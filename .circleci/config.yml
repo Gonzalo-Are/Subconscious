@@ -1,5 +1,8 @@
 version: 2.1
 
+orbs:
+  slack: circleci/slack@4
+
 jobs:
   build-and-deploy-mobile-web:
     docker:
@@ -43,7 +46,24 @@ jobs:
           command: |
             pnpm dlx wrangler@4 pages deploy dist \
               --project-name="${CLOUDFLARE_PAGES_PROJECT_NAME}" \
-              --branch="${CIRCLE_BRANCH}"
+              --branch="${CIRCLE_BRANCH}" | tee /tmp/wrangler_deploy.out
+
+      - run:
+          name: Extract deployment URLs
+          command: |
+            # collect any pages.dev URLs that wrangler printed (preview/prod)
+            DEPLOY_URLS="$(grep -Eo 'https://[a-zA-Z0-9\.\-]+\.pages\.dev\S*' /tmp/wrangler_deploy.out | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
+            echo "DEPLOY_URLS=$DEPLOY_URLS" >> $BASH_ENV
+            source $BASH_ENV
+
+      - slack/notify:
+          event: pass
+          channel: "announcements"
+          webhook: "${SLACK_WEBHOOK_ANNOUNCEMENTS}"
+          custom: |
+            {
+              "text": "✅ Cloudflare Pages deploy for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nLinks: ${DEPLOY_URLS:-N/A}\nCommit: ${CIRCLE_SHA1:0:7}"
+            }
 
 workflows:
   mobile-web-deploy:
