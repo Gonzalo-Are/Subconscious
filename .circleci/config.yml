@@ -13,8 +13,8 @@ jobs:
       - run:
           name: Enable pnpm via corepack
           command: |
-            corepack enable
-            corepack prepare pnpm@10.17.1 --activate
+            sudo corepack enable
+            sudo corepack prepare pnpm@10.17.1 --activate
 
       # cache pnpm store based on lockfile
       - restore_cache:
