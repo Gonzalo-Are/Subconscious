@@ -1,8 +1,5 @@
 version: 2.1
 
-orbs:
-  slack: circleci/slack@4
-
 jobs:
   build-and-deploy-mobile-web:
     docker:
@@ -16,8 +13,8 @@ jobs:
       - run:
           name: Enable pnpm via corepack
           command: |
-            sudo corepack enable
-            sudo corepack prepare pnpm@10.17.1 --activate
+            corepack enable
+            corepack prepare pnpm@10.17.1 --activate
 
       # cache pnpm store based on lockfile
       - restore_cache:
@@ -44,32 +41,9 @@ jobs:
           name: Deploy to Cloudflare Pages (wrangler)
           working_directory: apps/mobile
           command: |
-            pnpm dlx wrangler@4 pages deploy dist \
+            pnpm dlx wrangler@3 pages deploy dist \
               --project-name="${CLOUDFLARE_PAGES_PROJECT_NAME}" \
-              --branch="${CIRCLE_BRANCH}" | tee /tmp/wrangler_deploy.out
-
-      - run:
-          name: Extract deployment URLs
-          command: |
-            # collect any pages.dev URLs that wrangler printed (preview/prod)
-            DEPLOY_URLS="$(grep -oE 'https://[^[:space:]]+\.pages\.dev[^[:space:]]*' /tmp/wrangler_deploy.out | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
-            echo "export DEPLOY_URLS='${DEPLOY_URLS}'" >> $BASH_ENV
-
-      - slack/notify:
-          event: pass
-          channel: "C099AG2A02K"
-          custom: |
-            {
-              "text": "✅ Cloudflare Pages deploy for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nLinks: ${DEPLOY_URLS:-N/A}\nCommit: ${CIRCLE_SHA1:0:7}"
-            }
-
-      - slack/notify:
-          event: fail
-          channel: "C099AG2A02K"
-          custom: |
-            {
-              "text": "❌ Build failed for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nCommit: ${CIRCLE_SHA1:0:7}\nJob: $CIRCLE_JOB\nSee: $CIRCLE_BUILD_URL"
-            }
+              --branch="${CIRCLE_BRANCH}"
 
 workflows:
   mobile-web-deploy:
@@ -78,7 +52,6 @@ workflows:
           filters:
             branches:
               only:
-                - dev      
-                - /.*/          
+                - dev                
 
 
