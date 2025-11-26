@@ -52,9 +52,8 @@ jobs:
           name: Extract deployment URLs
           command: |
             # collect any pages.dev URLs that wrangler printed (preview/prod)
-            DEPLOY_URLS="$(grep -Eo 'https://[a-zA-Z0-9\.\-]+\.pages\.dev\S*' /tmp/wrangler_deploy.out | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
-            echo "DEPLOY_URLS=$DEPLOY_URLS" >> $BASH_ENV
-            source $BASH_ENV
+            DEPLOY_URLS="$(grep -oE 'https://[^[:space:]]+\.pages\.dev[^[:space:]]*' /tmp/wrangler_deploy.out | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
+            echo "export DEPLOY_URLS='${DEPLOY_URLS}'" >> $BASH_ENV
 
       - slack/notify:
           event: pass
