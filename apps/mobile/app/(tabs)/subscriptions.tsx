@@ -2,10 +2,10 @@ import { FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
 import { AppAccountSchema } from "@/components/jazz/schema";
+import { useAccount } from "@/components/jazz/useAccount";
 import { useMerchantLogo } from "@/hooks/useMerchantLogo";
 import { formatAmountCents } from "@/lib/money";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
-import { useAccount } from "jazz-tools/expo";
 
 export default function SubscriptionsScreen() {
   const { colors } = useTheme();

@@ -1,8 +1,8 @@
 import { useTheme } from "@/components/Themed";
 import { AppAccountSchema } from "@/components/jazz/schema";
+import { useAccount } from "@/components/jazz/useAccount";
 import { formatAmountCents } from "@/lib/money";
 import { subscriptionSchema } from "@/types/subscription";
-import { useAccount } from "jazz-tools/expo";
 import React, { useMemo } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 

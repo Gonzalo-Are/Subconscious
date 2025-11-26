@@ -13,8 +13,8 @@ import { Text, View, useTheme } from "@/components/Themed";
 import { useEffect, useMemo, useState } from "react";
 
 import { AppAccountSchema } from "@/components/jazz/schema";
+import { useAccount } from "@/components/jazz/useAccount";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
-import { useAccount } from "jazz-tools/expo";
 
 import NotificationSettings from "@/components/NotificationSettings";
 import { Bell, Cog } from "lucide-react-native";

@@ -1,7 +1,7 @@
 import { Text, View, useTheme } from "@/components/Themed";
 import { AppAccountSchema } from "@/components/jazz/schema";
+import { useAccount } from "@/components/jazz/useAccount";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
-import { useAccount } from "jazz-tools/expo";
 import { useMemo } from "react";
 import { View as RNView, ScrollView, StyleSheet } from "react-native";
 import {

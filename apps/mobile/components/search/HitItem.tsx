@@ -1,9 +1,9 @@
 import { Text, View, useTheme } from "@/components/Themed";
 import { AppAccountSchema } from "@/components/jazz/schema";
+import { useAccount } from "@/components/jazz/useAccount";
 import AddSubscriptionModal from "@/components/search/AddSubscriptionModal";
 import { useMerchantLogo } from "@/hooks/useMerchantLogo";
 import { generateId, nowIso, subscriptionSchema } from "@/types/subscription";
-import { useAccount } from "jazz-tools/expo";
 import { useState } from "react";
 import { Image, StyleSheet, TouchableOpacity } from "react-native";
 
