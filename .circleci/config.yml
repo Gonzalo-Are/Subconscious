@@ -58,8 +58,7 @@ jobs:
 
       - slack/notify:
           event: pass
-          channel: "announcements"
-          webhook: "${SLACK_WEBHOOK_ANNOUNCEMENTS}"
+          channel: "test"
           custom: |
             {
               "text": "✅ Cloudflare Pages deploy for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nLinks: ${DEPLOY_URLS:-N/A}\nCommit: ${CIRCLE_SHA1:0:7}"
