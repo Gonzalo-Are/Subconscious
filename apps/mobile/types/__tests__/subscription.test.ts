@@ -24,6 +24,12 @@ describe("newSubscriptionInputSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  it("rejects when amountCents is missing", () => {
+    const { amountCents, ...rest } = valid;
+    const result = newSubscriptionInputSchema.safeParse(rest);
+    expect(result.success).toBe(false);
+  });
+
   it("rejects invalid firstChargeDate format", () => {
     const result = newSubscriptionInputSchema.safeParse({
       ...valid,

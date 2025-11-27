@@ -3,8 +3,115 @@ version: 2.1
 orbs:
   slack: circleci/slack@4
 
+commands:
+  setup-pnpm:
+    description: "Enable pnpm via corepack and restore cache"
+    steps:
+      - run:
+          name: Enable pnpm via corepack
+          command: |
+            sudo corepack enable
+            sudo corepack prepare pnpm@10.17.1 --activate
+
+      - restore_cache:
+          name: Restore pnpm store cache
+          keys:
+            - pnpm-store-v1-{{ checksum "pnpm-lock.yaml" }}
+
+      - run:
+          name: Install dependencies
+          command: pnpm install --no-frozen-lockfile
+
+      - save_cache:
+          name: Save pnpm store cache
+          key: pnpm-store-v1-{{ checksum "pnpm-lock.yaml" }}
+          paths:
+            - ~/.pnpm-store
+
+  notify-failure:
+    description: "Send Slack notification on failure"
+    steps:
+      - slack/notify:
+          event: fail
+          channel: "C099AG2A02K"
+          custom: |
+            {
+              "text": "❌ *$CIRCLE_JOB* failed for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH)\nBy: ${CIRCLE_USERNAME:-ci}\nCommit: ${CIRCLE_SHA1:0:7}\nSee: $CIRCLE_BUILD_URL"
+            }
+
 jobs:
-  build-and-deploy-mobile-web:
+  # ─────────────────────────────────────────────────────────────
+  # TEST: Run all tests and generate reports
+  # ─────────────────────────────────────────────────────────────
+  test:
+    docker:
+      - image: cimg/node:20.12
+    environment:
+      CI: "true"
+    steps:
+      - checkout
+      - setup-pnpm
+
+      - run:
+          name: Run all tests
+          command: pnpm test
+
+      # store test results for CircleCI's test insights
+      - store_test_results:
+          path: apps/api/test-results
+
+      - store_test_results:
+          path: apps/mobile/test-results
+
+      # store as downloadable artifacts
+      - store_artifacts:
+          path: apps/api/test-results
+          destination: api-test-results
+
+      - store_artifacts:
+          path: apps/mobile/test-results
+          destination: mobile-test-results
+
+      - notify-failure
+
+  # ─────────────────────────────────────────────────────────────
+  # DEPLOY API: Deploy Cloudflare Worker
+  # ─────────────────────────────────────────────────────────────
+  deploy-api:
+    docker:
+      - image: cimg/node:20.12
+    environment:
+      CI: "true"
+    steps:
+      - checkout
+      - setup-pnpm
+
+      - run:
+          name: Deploy API to Cloudflare Workers
+          working_directory: apps/api
+          command: |
+            pnpm exec wrangler deploy --env=test | tee /tmp/api_deploy.out
+
+      - run:
+          name: Extract API deployment URL
+          command: |
+            API_URL="$(grep -oE 'https://[^[:space:]]+\.workers\.dev[^[:space:]]*' /tmp/api_deploy.out | head -1 || echo '')"
+            echo "export API_URL='${API_URL}'" >> $BASH_ENV
+
+      - slack/notify:
+          event: pass
+          channel: "C099AG2A02K"
+          custom: |
+            {
+              "text": "✅ *API deployed* for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH)\nBy: ${CIRCLE_USERNAME:-ci}\nURL: ${API_URL:-workers.dev}\nCommit: ${CIRCLE_SHA1:0:7}"
+            }
+
+      - notify-failure
+
+  # ─────────────────────────────────────────────────────────────
+  # DEPLOY MOBILE WEB: Build Expo and deploy to Cloudflare Pages
+  # ─────────────────────────────────────────────────────────────
+  deploy-mobile-web:
     docker:
       - image: cimg/node:20.12
     environment:
@@ -12,36 +119,15 @@ jobs:
       NODE_ENV: "production"
     steps:
       - checkout
+      - setup-pnpm
 
       - run:
-          name: Enable pnpm via corepack
-          command: |
-            sudo corepack enable
-            sudo corepack prepare pnpm@10.17.1 --activate
-
-      # cache pnpm store based on lockfile
-      - restore_cache:
-          name: Restore pnpm store cache
-          keys:
-            - pnpm-store-{{ checksum "pnpm-lock.yaml" }}
-
-      - run:
-          name: Install dependencies (pnpm)
-          command: pnpm install --frozen-lockfile
-
-      - save_cache:
-          name: Save pnpm store cache
-          key: pnpm-store-{{ checksum "pnpm-lock.yaml" }}
-          paths:
-            - ~/.pnpm-store
-
-      - run:
-          name: Export web build (Expo, apps/mobile)
+          name: Export web build (Expo)
           working_directory: apps/mobile
           command: pnpm exec expo export --platform web
-     
+
       - run:
-          name: Deploy to Cloudflare Pages (wrangler)
+          name: Deploy to Cloudflare Pages
           working_directory: apps/mobile
           command: |
             pnpm dlx wrangler@4 pages deploy dist \
@@ -51,7 +137,6 @@ jobs:
       - run:
           name: Extract deployment URLs
           command: |
-            # collect any pages.dev URLs that wrangler printed (preview/prod)
             DEPLOY_URLS="$(grep -oE 'https://[^[:space:]]+\.pages\.dev[^[:space:]]*' /tmp/wrangler_deploy.out | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
             echo "export DEPLOY_URLS='${DEPLOY_URLS}'" >> $BASH_ENV
 
@@ -60,25 +145,38 @@ jobs:
           channel: "C099AG2A02K"
           custom: |
             {
-              "text": "✅ Cloudflare Pages deploy for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nLinks: ${DEPLOY_URLS:-N/A}\nCommit: ${CIRCLE_SHA1:0:7}"
+              "text": "✅ *Web deployed* for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH)\nBy: ${CIRCLE_USERNAME:-ci}\nLinks: ${DEPLOY_URLS:-N/A}\nCommit: ${CIRCLE_SHA1:0:7}"
             }
 
-      - slack/notify:
-          event: fail
-          channel: "C099AG2A02K"
-          custom: |
-            {
-              "text": "❌ Build failed for $CIRCLE_PROJECT_REPONAME ($CIRCLE_BRANCH) by ${CIRCLE_USERNAME:-ci}\nCommit: ${CIRCLE_SHA1:0:7}\nJob: $CIRCLE_JOB\nSee: $CIRCLE_BUILD_URL"
-            }
+      - notify-failure
 
+# ─────────────────────────────────────────────────────────────
+# WORKFLOWS
+# ─────────────────────────────────────────────────────────────
 workflows:
-  mobile-web-deploy:
+  build-test-deploy:
     jobs:
-      - build-and-deploy-mobile-web:
+      # tests run on all branches
+      - test
+
+      # deploy API after tests pass
+      - deploy-api:
+          requires:
+            - test
           filters:
             branches:
               only:
-                - dev      
-                - /.*/          
+                - main
+                - dev
+                - /.*/
 
-
+      # deploy mobile web after tests pass
+      - deploy-mobile-web:
+          requires:
+            - test
+          filters:
+            branches:
+              only:
+                - main
+                - dev
+                - /.*/
