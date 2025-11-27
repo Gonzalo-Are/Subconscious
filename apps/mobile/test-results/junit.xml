@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="31" failures="0" errors="0" time="8.189">
+  <testsuite name="deepSearchRequest" errors="0" failures="0" skipped="0" timestamp="2025-11-27T05:18:45" time="2.438" tests="6">
+    <testcase classname="deepSearchRequest returns JSON on success" name="deepSearchRequest returns JSON on success" time="0.018">
+    </testcase>
+    <testcase classname="deepSearchRequest maps 500 to a friendly message" name="deepSearchRequest maps 500 to a friendly message" time="0.006">
+    </testcase>
+    <testcase classname="deepSearchRequest maps 409 to a conflict message" name="deepSearchRequest maps 409 to a conflict message" time="0.001">
+    </testcase>
+    <testcase classname="deepSearchRequest maps 400 to body message when present" name="deepSearchRequest maps 400 to body message when present" time="0">
+    </testcase>
+    <testcase classname="deepSearchRequest maps 400 to default when body missing/unparsable" name="deepSearchRequest maps 400 to default when body missing/unparsable" time="0.001">
+    </testcase>
+    <testcase classname="deepSearchRequest maps other errors to a generic failure" name="deepSearchRequest maps other errors to a generic failure" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="formatAmountCents" errors="0" failures="0" skipped="0" timestamp="2025-11-27T05:18:45" time="2.559" tests="4">
+    <testcase classname="formatAmountCents formats zero" name="formatAmountCents formats zero" time="0.015">
+    </testcase>
+    <testcase classname="formatAmountCents formats typical amounts" name="formatAmountCents formats typical amounts" time="0">
+    </testcase>
+    <testcase classname="formatAmountCents handles rounding to two decimals" name="formatAmountCents handles rounding to two decimals" time="0.001">
+    </testcase>
+    <testcase classname="formatAmountCents formats large values" name="formatAmountCents formats large values" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="newSubscriptionInputSchema" errors="0" failures="0" skipped="0" timestamp="2025-11-27T05:18:45" time="2.618" tests="6">
+    <testcase classname="newSubscriptionInputSchema accepts a valid input" name="newSubscriptionInputSchema accepts a valid input" time="0.017">
+    </testcase>
+    <testcase classname="newSubscriptionInputSchema rejects when name is missing" name="newSubscriptionInputSchema rejects when name is missing" time="0.001">
+    </testcase>
+    <testcase classname="newSubscriptionInputSchema rejects negative amountCents" name="newSubscriptionInputSchema rejects negative amountCents" time="0.001">
+    </testcase>
+    <testcase classname="newSubscriptionInputSchema rejects when amountCents is missing" name="newSubscriptionInputSchema rejects when amountCents is missing" time="0">
+    </testcase>
+    <testcase classname="newSubscriptionInputSchema rejects invalid firstChargeDate format" name="newSubscriptionInputSchema rejects invalid firstChargeDate format" time="0.001">
+    </testcase>
+    <testcase classname="newSubscriptionInputSchema rejects invalid occurrence value" name="newSubscriptionInputSchema rejects invalid occurrence value" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="useDeepSearch" errors="0" failures="0" skipped="0" timestamp="2025-11-27T05:18:45" time="3.063" tests="5">
+    <testcase classname="useDeepSearch transitions idle -&gt; running -&gt; succeeded" name="useDeepSearch transitions idle -&gt; running -&gt; succeeded" time="0.023">
+    </testcase>
+    <testcase classname="useDeepSearch sets failed state on error" name="useDeepSearch sets failed state on error" time="0.002">
+    </testcase>
+    <testcase classname="useDeepSearch prevents double start while running" name="useDeepSearch prevents double start while running" time="0.002">
+    </testcase>
+    <testcase classname="useDeepSearch retry repeats the last query after failed/succeeded" name="useDeepSearch retry repeats the last query after failed/succeeded" time="0.002">
+    </testcase>
+    <testcase classname="useDeepSearch dismiss resets to idle" name="useDeepSearch dismiss resets to idle" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2025-11-27T05:18:45" time="3.267" tests="1">
+    <testcase classname=" renders children text" name=" renders children text" time="0.408">
+    </testcase>
+  </testsuite>
+  <testsuite name="AddSubscriptionModal" errors="0" failures="0" skipped="0" timestamp="2025-11-27T05:18:45" time="3.699" tests="5">
+    <testcase classname="AddSubscriptionModal renders details with merchant_slug when merchantName not provided" name="AddSubscriptionModal renders details with merchant_slug when merchantName not provided" time="0.045">
+    </testcase>
+    <testcase classname="AddSubscriptionModal shows today&apos;s date as default initial and marked" name="AddSubscriptionModal shows today&apos;s date as default initial and marked" time="0.006">
+    </testcase>
+    <testcase classname="AddSubscriptionModal calls onConfirm with selected date after picking and pressing Add" name="AddSubscriptionModal calls onConfirm with selected date after picking and pressing Add" time="0.009">
+    </testcase>
+    <testcase classname="AddSubscriptionModal calls onClose when pressing Cancel" name="AddSubscriptionModal calls onClose when pressing Cancel" time="0.004">
+    </testcase>
+    <testcase classname="AddSubscriptionModal renders a logo Image when logoBase64 is provided" name="AddSubscriptionModal renders a logo Image when logoBase64 is provided" time="0.104">
+    </testcase>
+  </testsuite>
+  <testsuite name="AuthGate in _layout.tsx" errors="0" failures="0" skipped="0" timestamp="2025-11-27T05:18:45" time="5.627" tests="4">
+    <testcase classname="AuthGate in _layout.tsx does nothing until isLoaded is true" name="AuthGate in _layout.tsx does nothing until isLoaded is true" time="0.025">
+    </testcase>
+    <testcase classname="AuthGate in _layout.tsx redirects to /(auth)/sign-in when not signed in and not in (auth)" name="AuthGate in _layout.tsx redirects to /(auth)/sign-in when not signed in and not in (auth)" time="0.003">
+    </testcase>
+    <testcase classname="AuthGate in _layout.tsx redirects to /(tabs) when signed in and in (auth)" name="AuthGate in _layout.tsx redirects to /(tabs) when signed in and in (auth)" time="0.001">
+    </testcase>
+    <testcase classname="AuthGate in _layout.tsx does not redirect when not signed in but already in (auth)" name="AuthGate in _layout.tsx does not redirect when not signed in but already in (auth)" time="0.001">
+    </testcase>
+  </testsuite>
+</testsuites>
