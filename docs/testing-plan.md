@@ -132,7 +132,9 @@ This document describes the existing unit and integration tests across the **pro
 
 ## Mobile Tests (`apps/mobile/`)
 
-### 1. Money Formatting (Unit)
+### Author: Kevin
+
+#### 1. Money Formatting (Unit)
 
 | File | `lib/__tests__/money.test.ts` |
 |------|-------------------------------|
@@ -148,7 +150,7 @@ This document describes the existing unit and integration tests across the **pro
 
 ---
 
-### 2. Subscription Input Schema (Unit)
+#### 2. Subscription Input Schema (Unit)
 
 | File | `types/__tests__/subscription.test.ts` |
 |------|----------------------------------------|
@@ -165,7 +167,7 @@ This document describes the existing unit and integration tests across the **pro
 
 ---
 
-### 3. Deep Search Request (Unit)
+#### 3. Deep Search Request (Unit)
 
 | File | `lib/deep-search/__tests__/deepSearchRequest.test.ts` |
 |------|-------------------------------------------------------|
@@ -184,7 +186,7 @@ This document describes the existing unit and integration tests across the **pro
 
 ---
 
-### 4. useDeepSearch Hook (Unit)
+#### 4. useDeepSearch Hook (Unit)
 
 | File | `lib/deep-search/__tests__/useDeepSearch.test.tsx` |
 |------|----------------------------------------------------|
@@ -202,7 +204,7 @@ This document describes the existing unit and integration tests across the **pro
 
 ---
 
-### 5. AuthGate / Root Layout (Integration)
+#### 5. AuthGate / Root Layout (Integration)
 
 | File | `app/__tests__/AuthGate.test.tsx` |
 |------|-----------------------------------|
@@ -219,7 +221,7 @@ This document describes the existing unit and integration tests across the **pro
 
 ---
 
-### 6. AddSubscriptionModal Component (Unit)
+#### 6. AddSubscriptionModal Component (Unit)
 
 | File | `components/search/__tests__/AddSubscriptionModal.test.tsx` |
 |------|-------------------------------------------------------------|
@@ -236,7 +238,7 @@ This document describes the existing unit and integration tests across the **pro
 
 ---
 
-### 7. StyledText Component (Unit)
+#### 7. StyledText Component (Unit)
 
 | File | `components/__tests__/StyledText.rntl.test.tsx` |
 |------|------------------------------------------------|
@@ -246,6 +248,52 @@ This document describes the existing unit and integration tests across the **pro
 | Test Case | Input | Assertion |
 |-----------|-------|-----------|
 | `renders children text` | `<MonoText>Hello</MonoText>` | `getByText("Hello")` is truthy |
+
+---
+
+### Author: Jaden Johnson
+
+#### 8. searchSubscriptions API (Unit)
+
+| File | `app/api/__tests__/searchSubscriptions.test.ts` |
+|------|------------------------------------------------|
+| **Module Under Test** | `app/api/searchSubscriptions.ts` |
+| **Function Tested** | `searchSubscriptions` |
+| **Mocked** | `global.fetch` |
+
+| Test Case | Input | Expected Behavior |
+|-----------|-------|-------------------|
+| `returns array when search term provided` | Search term string | Returns array of results |
+| `returns empty array for empty query` | Empty string `""` | Returns `[]` |
+| `handles and throws for network failure` | Network error | Throws error |
+
+---
+
+#### 9. HitsList Component (Unit)
+
+| File | `app/components/search/__tests__/HitsList.test.tsx` |
+|------|-----------------------------------------------------|
+| **Module Under Test** | `app/components/search/HitsList.tsx` |
+| **Component Tested** | `HitsList` |
+
+| Test Case | Input | Assertion |
+|-----------|-------|-----------|
+| `renders each result item` | Mocked search results array | Each result's name is present in rendered output |
+| `renders empty state` | Empty array `[]` | Shows empty state UI |
+
+---
+
+#### 10. SearchBoxRN Component (Unit)
+
+| File | `app/components/search/__tests__/SearchBoxRN.test.tsx` |
+|------|--------------------------------------------------------|
+| **Module Under Test** | `app/components/search/SearchBoxRN.tsx` |
+| **Component Tested** | `SearchBoxRN` |
+
+| Test Case | Action | Assertion |
+|-----------|--------|-----------|
+| `typing updates input value` | Type text into input | Input value reflects typed text |
+| `onChangeText handler called` | Type text into input | Handler called with correct value |
 
 ---
 
@@ -265,7 +313,9 @@ This document describes the existing unit and integration tests across the **pro
 | **Mobile - Deep Search API** | ✅ `deepSearchRequest` error mapping | – |
 | **Mobile - Deep Search Hook** | ✅ `useDeepSearch` | – |
 | **Mobile - Auth Gate** | – | ✅ Redirect logic based on auth state |
-| **Mobile - UI Components** | ✅ `AddSubscriptionModal`, `MonoText` | – |
+| **Mobile - UI Components (Kevin)** | ✅ `AddSubscriptionModal`, `MonoText` | – |
+| **Mobile - Search API (Jaden)** | ✅ `searchSubscriptions` | – |
+| **Mobile - Search Components (Jaden)** | ✅ `HitsList`, `SearchBoxRN` | – |
 
 ---
 
