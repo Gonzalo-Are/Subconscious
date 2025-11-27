@@ -66,7 +66,6 @@ export default function HomeScreen() {
           <ConditionalHits />
         </InstantSearch>
       )}
-
       {/* ✅ New polished section */}
       <UpcomingSubscriptions />
     </View>

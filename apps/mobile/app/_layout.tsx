@@ -13,9 +13,10 @@ import { tokenCache } from "@clerk/clerk-expo/token-cache";
 import { dark } from "@clerk/themes";
 import { StyleSheet } from "react-native";
 import "@/constants/global.css";
+import { CLERK_PUBLISHABLE_KEY } from "@/constants/env";
 
 export const unstable_settings = {
-  initialRouteName: "/(tabs)",
+  initialRouteName: "(tabs)",
 };
 
 const customAppearance = {
@@ -160,7 +161,11 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <ClerkProvider tokenCache={tokenCache} appearance={customAppearance}>
+    <ClerkProvider
+      publishableKey={CLERK_PUBLISHABLE_KEY}
+      tokenCache={tokenCache}
+      appearance={customAppearance}
+    >
       <JazzAndAuth>
         <AuthGate segments={segments} />
       </JazzAndAuth>

@@ -1,5 +1,5 @@
 import { AppAccountSchema } from "@/components/jazz/schema";
-import { useAccount } from "jazz-tools/expo";
+import { useAccount } from "@/components/jazz/useAccount";
 import { useState } from "react";
 import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 
