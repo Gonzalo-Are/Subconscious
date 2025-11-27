@@ -1,7 +1,4 @@
-/**
- * profile.test.tsx
- * Tests for dev/apps/mobile/app/(tabs)/profile.tsx
- */
+
 
 import React from "react";
 import { render } from "@testing-library/react-native";

@@ -3,8 +3,9 @@ module.exports = {
   testEnvironment: "node",
 
   transformIgnorePatterns: [
-  "node_modules/(?!(jest-)?@?react-native|@react-navigation|@unimodules|expo|@expo|recharts|jazz-tools)"
-],
+
+    "node_modules/(?!(jest-)?react-native|@react-native|expo(nent)?|@expo|@unimodules|react-clone-referenced-element|@react-native-community|expo-router|sentry-expo|react-navigation|@react-navigation|@react-navigation/.*|cojson|jazz-tools)",
+  ],
 
 
   setupFilesAfterEnv: ["<rootDir>/jest-setup/setupTests.ts"],

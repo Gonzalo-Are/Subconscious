@@ -1,121 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="5" failures="3" errors="0" time="67.921">
-  <testsuite name="DashboardScreen" errors="0" failures="3" skipped="0" timestamp="2025-11-27T03:23:51" time="59.554" tests="3">
-    <testcase classname="DashboardScreen renders totals and top subscriptions when subscriptions exist" name="DashboardScreen renders totals and top subscriptions when subscriptions exist" time="12.494">
-      <failure>Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it&apos;s defined in, or you might have mixed up default and named imports.
-
-Check the render method of `DashboardScreen`.
-    at createFiberFromTypeAndProps (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12185:28)
-    at createFiberFromElement (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12199:14)
-    at reconcileChildFibersImpl (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5049:31)
-    at /mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5227:33
-    at reconcileChildren (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5735:13)
-    at beginWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7551:13)
-    at runWithFiberInDEV (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
-    at performUnitOfWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10972:22)
-    at workLoopSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
-    at renderRootSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
-    at performWorkOnRoot (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
-    at performWorkOnRootViaSchedulerTask (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2094:7)
-    at flushActQueue (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:566:34)
-    at Object.&lt;anonymous&gt;.process.env.NODE_ENV.exports.act (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:859:10)
-    at actImplementation (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/act.ts:30:25)
-    at renderWithAct (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
-    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:69:33)
-    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:44:10)
-    at Object.&lt;anonymous&gt; (/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/dashboard.test.tsx:181:11)
-    at Promise.then.completed (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:298:28)
-    at new Promise (&lt;anonymous&gt;)
-    at callAsyncCircusFn (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:231:10)
-    at _callCircusTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:316:40)
-    at _runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:252:3)
-    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:126:9)
-    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:121:9)
-    at run (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:71:3)
-    at runAndTransformResultsToJestFormat (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
-    at jestAdapter (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
-    at runTestInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:367:16)
-    at runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:444:34)</failure>
-    </testcase>
-    <testcase classname="DashboardScreen shows no-data messages when there are no subscriptions" name="DashboardScreen shows no-data messages when there are no subscriptions" time="0.007">
-      <failure>Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it&apos;s defined in, or you might have mixed up default and named imports.
-
-Check the render method of `DashboardScreen`.
-    at createFiberFromTypeAndProps (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12185:28)
-    at createFiberFromElement (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12199:14)
-    at reconcileChildFibersImpl (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5049:31)
-    at /mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5227:33
-    at reconcileChildren (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5735:13)
-    at beginWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7551:13)
-    at runWithFiberInDEV (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
-    at performUnitOfWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10972:22)
-    at workLoopSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
-    at renderRootSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
-    at performWorkOnRoot (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
-    at performWorkOnRootViaSchedulerTask (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2094:7)
-    at flushActQueue (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:566:34)
-    at Object.&lt;anonymous&gt;.process.env.NODE_ENV.exports.act (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:859:10)
-    at actImplementation (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/act.ts:30:25)
-    at renderWithAct (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
-    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:69:33)
-    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:44:10)
-    at Object.&lt;anonymous&gt; (/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/dashboard.test.tsx:202:11)
-    at Promise.then.completed (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:298:28)
-    at new Promise (&lt;anonymous&gt;)
-    at callAsyncCircusFn (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:231:10)
-    at _callCircusTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:316:40)
-    at _runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:252:3)
-    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:126:9)
-    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:121:9)
-    at run (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:71:3)
-    at runAndTransformResultsToJestFormat (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
-    at jestAdapter (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
-    at runTestInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:367:16)
-    at runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:444:34)</failure>
-    </testcase>
-    <testcase classname="DashboardScreen handles not-loaded account gracefully (shows no data)" name="DashboardScreen handles not-loaded account gracefully (shows no data)" time="0.013">
-      <failure>Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it&apos;s defined in, or you might have mixed up default and named imports.
-
-Check the render method of `DashboardScreen`.
-    at createFiberFromTypeAndProps (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12185:28)
-    at createFiberFromElement (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12199:14)
-    at reconcileChildFibersImpl (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5049:31)
-    at /mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5227:33
-    at reconcileChildren (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5735:13)
-    at beginWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7551:13)
-    at runWithFiberInDEV (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
-    at performUnitOfWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10972:22)
-    at workLoopSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
-    at renderRootSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
-    at performWorkOnRoot (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
-    at performWorkOnRootViaSchedulerTask (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2094:7)
-    at flushActQueue (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:566:34)
-    at Object.&lt;anonymous&gt;.process.env.NODE_ENV.exports.act (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:859:10)
-    at actImplementation (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/act.ts:30:25)
-    at renderWithAct (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
-    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:69:33)
-    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:44:10)
-    at Object.&lt;anonymous&gt; (/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/dashboard.test.tsx:211:11)
-    at Promise.then.completed (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:298:28)
-    at new Promise (&lt;anonymous&gt;)
-    at callAsyncCircusFn (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:231:10)
-    at _callCircusTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:316:40)
-    at _runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:252:3)
-    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:126:9)
-    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:121:9)
-    at run (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:71:3)
-    at runAndTransformResultsToJestFormat (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
-    at jestAdapter (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
-    at runTestInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:367:16)
-    at runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:444:34)</failure>
+<testsuites name="jest tests" tests="3" failures="0" errors="0" time="65.516">
+  <testsuite name="Dashboard Screen" errors="0" failures="0" skipped="0" timestamp="2025-11-27T04:04:49" time="57.573" tests="1">
+    <testcase classname="Dashboard Screen renders dashboard correctly" name="Dashboard Screen renders dashboard correctly" time="11.474">
     </testcase>
   </testsuite>
-  <testsuite name="SignInPage" errors="0" failures="0" skipped="0" timestamp="2025-11-27T03:24:51" time="3.209" tests="1">
-    <testcase classname="SignInPage renders SignIn component inside container" name="SignInPage renders SignIn component inside container" time="0.005">
+  <testsuite name="SignInPage" errors="0" failures="0" skipped="0" timestamp="2025-11-27T04:05:47" time="3.001" tests="1">
+    <testcase classname="SignInPage renders SignIn component inside container" name="SignInPage renders SignIn component inside container" time="0.003">
     </testcase>
   </testsuite>
-  <testsuite name="ProfilePage" errors="0" failures="0" skipped="0" timestamp="2025-11-27T03:24:54" time="3.221" tests="1">
-    <testcase classname="ProfilePage renders the Clerk UserProfile component" name="ProfilePage renders the Clerk UserProfile component" time="0.118">
+  <testsuite name="ProfilePage" errors="0" failures="0" skipped="0" timestamp="2025-11-27T04:05:51" time="3.166" tests="1">
+    <testcase classname="ProfilePage renders the Clerk UserProfile component" name="ProfilePage renders the Clerk UserProfile component" time="0.098">
     </testcase>
   </testsuite>
 </testsuites>

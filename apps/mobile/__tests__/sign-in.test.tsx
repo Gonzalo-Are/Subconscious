@@ -1,7 +1,4 @@
-/**
- * sign-in.test.tsx
- * Tests for dev/apps/mobile/app/(auth)/sign-in.tsx
- */
+
 
 import React from "react";
 import { render } from "@testing-library/react-native";
