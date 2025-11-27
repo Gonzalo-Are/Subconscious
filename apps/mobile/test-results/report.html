@@ -1,0 +1,359 @@
+<html><head><meta charset="utf-8"/><title>Jest Test Report</title><style type="text/css">html,
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+body {
+  padding: 2rem 1rem;
+  font-size: 0.85rem;
+}
+.jesthtml-content {
+  margin: 0 auto;
+  max-width: 70rem;
+}
+header {
+  display: flex;
+  align-items: center;
+}
+#title {
+  margin: 0;
+  flex-grow: 1;
+}
+#logo {
+  height: 4rem;
+}
+#timestamp {
+  color: #777;
+  margin-top: 0.5rem;
+}
+
+/** SUMMARY */
+#summary {
+  color: #333;
+  margin: 2rem 0;
+  display: flex;
+  font-family: monospace;
+  font-size: 1rem;
+}
+#summary > div {
+  margin-right: 2rem;
+  background: #eee;
+  padding: 1rem;
+  min-width: 15rem;
+}
+#summary > div:last-child {
+  margin-right: 0;
+}
+@media only screen and (max-width: 720px) {
+  #summary {
+    flex-direction: column;
+  }
+  #summary > div {
+    margin-right: 0;
+    margin-top: 2rem;
+  }
+  #summary > div:first-child {
+    margin-top: 0;
+  }
+}
+
+.summary-total {
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+.summary-passed {
+  color: #4f8a10;
+  border-left: 0.4rem solid #4f8a10;
+  padding-left: 0.5rem;
+}
+.summary-failed,
+.summary-obsolete-snapshots {
+  color: #d8000c;
+  border-left: 0.4rem solid #d8000c;
+  padding-left: 0.5rem;
+}
+.summary-pending {
+  color: #9f6000;
+  border-left: 0.4rem solid #9f6000;
+  padding-left: 0.5rem;
+}
+.summary-empty {
+  color: #999;
+  border-left: 0.4rem solid #999;
+}
+
+.test-result {
+  padding: 1rem;
+  margin-bottom: 0.25rem;
+}
+.test-result:last-child {
+  border: 0;
+}
+.test-result.passed {
+  background-color: #dff2bf;
+  color: #4f8a10;
+}
+.test-result.failed {
+  background-color: #ffbaba;
+  color: #d8000c;
+}
+.test-result.pending {
+  background-color: #ffdf61;
+  color: #9f6000;
+}
+
+.test-info {
+  display: flex;
+  justify-content: space-between;
+}
+.test-suitename {
+  width: 20%;
+  text-align: left;
+  font-weight: bold;
+  word-break: break-word;
+}
+.test-title {
+  width: 40%;
+  text-align: left;
+  font-style: italic;
+}
+.test-status {
+  width: 20%;
+  text-align: right;
+}
+.test-duration {
+  width: 10%;
+  text-align: right;
+  font-size: 0.75rem;
+}
+
+.failureMessages {
+  padding: 0 1rem;
+  margin-top: 1rem;
+  border-top: 1px dashed #d8000c;
+}
+.failureMessages.suiteFailure {
+  border-top: none;
+}
+.failureMsg {
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+
+.suite-container {
+  margin-bottom: 2rem;
+}
+.suite-container > input[type="checkbox"] {
+  position: absolute;
+  left: -100vw;
+}
+.suite-container label {
+  display: block;
+}
+.suite-container .suite-tests {
+  overflow-y: hidden;
+  height: 0;
+}
+.suite-container > input[type="checkbox"]:checked ~ .suite-tests {
+  height: auto;
+  overflow: visible;
+}
+.suite-info {
+  padding: 1rem;
+  background-color: #eee;
+  color: #777;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+.suite-info:hover {
+  background-color: #ddd;
+  cursor: pointer;
+}
+.suite-info .suite-path {
+  word-break: break-all;
+  flex-grow: 1;
+  font-family: monospace;
+  font-size: 1rem;
+}
+.suite-info .suite-time {
+  margin-left: 0.5rem;
+  padding: 0.2rem 0.3rem;
+  font-size: 0.75rem;
+}
+.suite-info .suite-time.warn {
+  background-color: #d8000c;
+  color: #fff;
+}
+.suite-info:before {
+  content: "\2303";
+  display: inline-block;
+  margin-right: 0.5rem;
+  transform: rotate(0deg);
+}
+.suite-container > input[type="checkbox"]:checked ~ label .suite-info:before {
+  transform: rotate(180deg);
+}
+
+/* CONSOLE LOGS */
+.suite-consolelog {
+  margin-bottom: 0.25rem;
+  padding: 1rem;
+  background-color: #efefef;
+}
+.suite-consolelog-header {
+  font-weight: bold;
+}
+.suite-consolelog-item {
+  padding: 0.5rem;
+}
+.suite-consolelog-item pre {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+.suite-consolelog-item-origin {
+  color: #777;
+  font-weight: bold;
+}
+.suite-consolelog-item-message {
+  color: #000;
+  font-size: 1rem;
+  padding: 0 0.5rem;
+}
+
+/* OBSOLETE SNAPSHOTS */
+.suite-obsolete-snapshots {
+  margin-bottom: 0.25rem;
+  padding: 1rem;
+  background-color: #ffbaba;
+  color: #d8000c;
+}
+.suite-obsolete-snapshots-header {
+  font-weight: bold;
+}
+.suite-obsolete-snapshots-item {
+  padding: 0.5rem;
+}
+.suite-obsolete-snapshots-item pre {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+.suite-obsolete-snapshots-item-message {
+  color: #000;
+  font-size: 1rem;
+  padding: 0 0.5rem;
+}
+</style></head><body><div class="jesthtml-content"><header><h1 id="title">Jest Test Report</h1></header><div id="metadata-container"><div id="timestamp">Started: 2025-11-26 21:23:49</div><div id="summary"><div id="suite-summary"><div class="summary-total">Suites (3)</div><div class="summary-passed ">2 passed</div><div class="summary-failed ">1 failed</div><div class="summary-pending  summary-empty">0 pending</div></div><div id="test-summary"><div class="summary-total">Tests (5)</div><div class="summary-passed ">2 passed</div><div class="summary-failed ">3 failed</div><div class="summary-pending  summary-empty">0 pending</div></div></div></div><div id="suite-1" class="suite-container"><input id="collapsible-0" type="checkbox" class="toggle" checked="checked"/><label for="collapsible-0"><div class="suite-info"><div class="suite-path">/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/dashboard.test.tsx</div><div class="suite-time warn">59.554s</div></div></label><div class="suite-tests"><div class="test-result failed"><div class="test-info"><div class="test-suitename">DashboardScreen</div><div class="test-title">renders totals and top subscriptions when subscriptions exist</div><div class="test-status">failed</div><div class="test-duration">12.494s</div></div><div class="failureMessages"> <pre class="failureMsg">Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+
+Check the render method of `DashboardScreen`.
+    at createFiberFromTypeAndProps (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12185:28)
+    at createFiberFromElement (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12199:14)
+    at reconcileChildFibersImpl (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5049:31)
+    at /mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5227:33
+    at reconcileChildren (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5735:13)
+    at beginWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7551:13)
+    at runWithFiberInDEV (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+    at performUnitOfWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10972:22)
+    at workLoopSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+    at renderRootSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+    at performWorkOnRoot (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+    at performWorkOnRootViaSchedulerTask (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2094:7)
+    at flushActQueue (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:566:34)
+    at Object.&lt;anonymous&gt;.process.env.NODE_ENV.exports.act (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:859:10)
+    at actImplementation (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/act.ts:30:25)
+    at renderWithAct (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+    at Object.&lt;anonymous&gt; (/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/dashboard.test.tsx:181:11)
+    at Promise.then.completed (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (&lt;anonymous&gt;)
+    at callAsyncCircusFn (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:121:9)
+    at run (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:444:34)</pre></div></div><div class="test-result failed"><div class="test-info"><div class="test-suitename">DashboardScreen</div><div class="test-title">shows no-data messages when there are no subscriptions</div><div class="test-status">failed</div><div class="test-duration">0.007s</div></div><div class="failureMessages"> <pre class="failureMsg">Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+
+Check the render method of `DashboardScreen`.
+    at createFiberFromTypeAndProps (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12185:28)
+    at createFiberFromElement (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12199:14)
+    at reconcileChildFibersImpl (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5049:31)
+    at /mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5227:33
+    at reconcileChildren (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5735:13)
+    at beginWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7551:13)
+    at runWithFiberInDEV (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+    at performUnitOfWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10972:22)
+    at workLoopSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+    at renderRootSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+    at performWorkOnRoot (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+    at performWorkOnRootViaSchedulerTask (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2094:7)
+    at flushActQueue (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:566:34)
+    at Object.&lt;anonymous&gt;.process.env.NODE_ENV.exports.act (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:859:10)
+    at actImplementation (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/act.ts:30:25)
+    at renderWithAct (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+    at Object.&lt;anonymous&gt; (/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/dashboard.test.tsx:202:11)
+    at Promise.then.completed (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (&lt;anonymous&gt;)
+    at callAsyncCircusFn (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:121:9)
+    at run (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:444:34)</pre></div></div><div class="test-result failed"><div class="test-info"><div class="test-suitename">DashboardScreen</div><div class="test-title">handles not-loaded account gracefully (shows no data)</div><div class="test-status">failed</div><div class="test-duration">0.013s</div></div><div class="failureMessages"> <pre class="failureMsg">Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+
+Check the render method of `DashboardScreen`.
+    at createFiberFromTypeAndProps (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12185:28)
+    at createFiberFromElement (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12199:14)
+    at reconcileChildFibersImpl (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5049:31)
+    at /mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5227:33
+    at reconcileChildren (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5735:13)
+    at beginWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7551:13)
+    at runWithFiberInDEV (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+    at performUnitOfWork (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10972:22)
+    at workLoopSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+    at renderRootSync (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+    at performWorkOnRoot (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+    at performWorkOnRootViaSchedulerTask (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2094:7)
+    at flushActQueue (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:566:34)
+    at Object.&lt;anonymous&gt;.process.env.NODE_ENV.exports.act (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/react/cjs/react.development.js:859:10)
+    at actImplementation (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/act.ts:30:25)
+    at renderWithAct (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:69:33)
+    at renderInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/@testing-library/react-native/src/render.tsx:44:10)
+    at Object.&lt;anonymous&gt; (/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/dashboard.test.tsx:211:11)
+    at Promise.then.completed (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (&lt;anonymous&gt;)
+    at callAsyncCircusFn (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:121:9)
+    at run (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/mnt/c/Users/arena/Desktop/Software_eng/dev/node_modules/jest-runner/build/runTest.js:444:34)</pre></div></div></div></div><div id="suite-2" class="suite-container"><input id="collapsible-1" type="checkbox" class="toggle" checked="checked"/><label for="collapsible-1"><div class="suite-info"><div class="suite-path">/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/sign-in.test.tsx</div><div class="suite-time">3.209s</div></div></label><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">SignInPage</div><div class="test-title">renders SignIn component inside container</div><div class="test-status">passed</div><div class="test-duration">0.005s</div></div></div></div></div><div id="suite-3" class="suite-container"><input id="collapsible-2" type="checkbox" class="toggle" checked="checked"/><label for="collapsible-2"><div class="suite-info"><div class="suite-path">/mnt/c/Users/arena/Desktop/Software_eng/dev/apps/mobile/__tests__/profile.test.tsx</div><div class="suite-time">3.221s</div></div></label><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">ProfilePage</div><div class="test-title">renders the Clerk UserProfile component</div><div class="test-status">passed</div><div class="test-duration">0.118s</div></div></div></div></div></div></body></html>
