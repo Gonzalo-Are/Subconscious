@@ -22,6 +22,9 @@ import { Bell, Cog } from "lucide-react-native";
 //charts
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { getNextChargeDate } from "./utils/getNextChargeDate";
+import { getUpcomingBills } from "./utils/getUpcomingBills";
+
 export default function OverviewScreen() {
   const { colors } = useTheme();
   const me = useAccount(AppAccountSchema, {
@@ -100,14 +103,7 @@ export default function OverviewScreen() {
 
   // Calculate upcoming bills
   const upcomingBills = useMemo(() => {
-    return subscriptions
-      .filter((s) => s.firstChargeDate && s.occurrence)
-      .map((s) => ({
-        ...s,
-        nextChargeDate: getNextChargeDate(s.firstChargeDate, s.occurrence),
-      }))
-      .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
-      .slice(0, 3);
+    return getUpcomingBills(subscriptions);
   }, [subscriptions]);
 
   // Notification Settings
@@ -520,33 +516,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 });
-
-function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const [year, month, day] = firstChargeDate.split("-").map(Number);
-  const candidate = new Date(year, month - 1, day);
-  candidate.setHours(0, 0, 0, 0);
-
-  const period = (d: Date) => {
-    const occ = (occurrence || "monthly").toLowerCase();
-    if (occ === "weekly") {
-      d.setDate(d.getDate() + 7);
-    } else if (occ === "yearly") {
-      d.setFullYear(d.getFullYear() + 1);
-    } else {
-      d.setMonth(d.getMonth() + 1);
-    }
-  };
-
-  // Advance in steps until we reach today or later
-  // For typical app data, this loop will be small (weeks/months/years)
-  while (candidate.getTime() < today.getTime()) {
-    period(candidate);
-  }
-  return candidate;
-}
 
 export function BellSettingsIcon({ color = "#000", size = 24 }) {
   return (
