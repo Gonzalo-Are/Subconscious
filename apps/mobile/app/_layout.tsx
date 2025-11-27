@@ -10,8 +10,8 @@ import Theme from "@/constants/Colors";
 import { ClerkProvider, useClerk } from "@clerk/clerk-expo";
 import { useAuth } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
-import { dark } from '@clerk/themes'
-import { StyleSheet } from 'react-native';
+import { dark } from "@clerk/themes";
+import { StyleSheet } from "react-native";
 import "@/constants/global.css";
 
 export const unstable_settings = {
@@ -20,135 +20,127 @@ export const unstable_settings = {
 
 const customAppearance = {
   variables: {
-    colorPrimary: '#5fc9ac',           
-    colorBackground: '#FFFFFF',        
-    colorText: '#222222',              
-    colorTextSecondary: '#777777',     
-    colorInputBackground: '#FFFFFF',   
-    colorInputText: '#222222',         
+    colorPrimary: "#5fc9ac",
+    colorBackground: "#FFFFFF",
+    colorText: "#222222",
+    colorTextSecondary: "#777777",
+    colorInputBackground: "#FFFFFF",
+    colorInputText: "#222222",
   },
 
   elements: {
-
-    
     card: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: "#FFFFFF",
       borderRadius: 12,
-      paddingVertical: 20,             
-      paddingHorizontal: 20,           
+      paddingVertical: 20,
+      paddingHorizontal: 20,
       ...StyleSheet.create({
         shadow: {
-          shadowColor: '#AAAAAA', 
+          shadowColor: "#AAAAAA",
           shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.1,    
+          shadowOpacity: 0.1,
           shadowRadius: 10,
-          elevation: 5, 
+          elevation: 5,
         },
       }).shadow,
     },
 
     headerTitle: {
-      fontSize: 26, 
-      fontWeight: '700',
-      marginBottom: 5, 
-      textAlign: 'center', 
+      fontSize: 26,
+      fontWeight: "700",
+      marginBottom: 5,
+      textAlign: "center",
     },
     headerSubtitle: {
-      fontSize: 14, 
-      marginBottom: 20, 
-      textAlign: 'center',
+      fontSize: 14,
+      marginBottom: 20,
+      textAlign: "center",
     },
 
     socialButtonsBlockButton: {
-      flex: 1, 
+      flex: 1,
       borderRadius: 8,
       borderWidth: 1,
-      borderColor: '#DDDDDD', 
-      backgroundColor: '#FFFFFF', 
-      justifyContent: 'center',
-      alignItems: 'center',
-      paddingHorizontal: 0, 
+      borderColor: "#DDDDDD",
+      backgroundColor: "#FFFFFF",
+      justifyContent: "center",
+      alignItems: "center",
+      paddingHorizontal: 0,
     },
     socialButtonsBlockButtonText: {
-       
-        fontSize: 0, 
-        color: 'transparent', 
+      fontSize: 0,
+      color: "transparent",
     },
     socialButtonsBlock: {
-        flexDirection: 'row',
-        justifyContent: 'space-between', 
-        gap: 10, 
-        marginBottom: 25, 
+      flexDirection: "row",
+      justifyContent: "space-between",
+      gap: 10,
+      marginBottom: 25,
     },
     formFieldSeparator: {
-        marginBottom: 15,
-        color: '#777777',
+      marginBottom: 15,
+      color: "#777777",
     },
-    
-   
+
     formFieldRow: {
-        marginBottom: 10, 
+      marginBottom: 10,
     },
 
     formFieldSeparatorText: {
-        color: '#777777', 
+      color: "#777777",
     },
-    
-   
+
     identityPreview: {
-        color: '#5fc9ac', 
-        fontSize: 14,
-        fontWeight: '500',
-        alignSelf: 'flex-end', 
-        marginBottom: 5, 
+      color: "#5fc9ac",
+      fontSize: 14,
+      fontWeight: "500",
+      alignSelf: "flex-end",
+      marginBottom: 5,
     },
-    
-    formFieldActionText: { 
-        color: '#5fc9ac',
-        fontWeight: '500',
+
+    formFieldActionText: {
+      color: "#5fc9ac",
+      fontWeight: "500",
     },
-    
-    
+
     formFieldLabel: {
-      color: '#222222', 
-      fontWeight: '500',
-      marginBottom: 5, 
+      color: "#222222",
+      fontWeight: "500",
+      marginBottom: 5,
     },
     formFieldInput: {
-      height: 45, 
+      height: 45,
       paddingHorizontal: 15,
       borderRadius: 8,
       borderWidth: 1,
-      borderColor: '#BBBBBB',
-      backgroundColor: '#FFFFFF',
+      borderColor: "#BBBBBB",
+      backgroundColor: "#FFFFFF",
     },
 
-   
     formButtonPrimary: {
-      height: 45, 
+      height: 45,
       borderRadius: 8,
-      marginTop: 20, 
-      marginBottom: 15, 
+      marginTop: 20,
+      marginBottom: 15,
     },
     formButtonPrimaryText: {
-      fontSize: 17, 
-      fontWeight: '600',
-      color: '#FFFFFF',
+      fontSize: 17,
+      fontWeight: "600",
+      color: "#FFFFFF",
     },
-    
-    
+
     footerActionText: {
-        color: '#777777',
-        fontSize: 13,
-        textAlign: 'center',
+      color: "#777777",
+      fontSize: 13,
+      textAlign: "center",
     },
     footerActionLink: {
-        color: '#5fc9ac',
-        fontWeight: '600',
+      color: "#5fc9ac",
+      fontWeight: "600",
     },
-    rootFooter: { 
-        marginTop: 15, 
-        alignItems: 'center',
+    rootFooter: {
+      marginTop: 15,
+      alignItems: "center",
     },
   },
 };
@@ -168,17 +160,11 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <body >
-      <ClerkProvider
-        tokenCache={tokenCache}
-        appearance={customAppearance}
-      
-      >
-        <JazzAndAuth>
-          <AuthGate segments={segments} />
-        </JazzAndAuth>
-      </ClerkProvider>
-    </body>
+    <ClerkProvider tokenCache={tokenCache} appearance={customAppearance}>
+      <JazzAndAuth>
+        <AuthGate segments={segments} />
+      </JazzAndAuth>
+    </ClerkProvider>
   );
 }
 

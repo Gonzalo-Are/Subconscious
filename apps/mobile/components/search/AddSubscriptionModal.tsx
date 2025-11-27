@@ -58,7 +58,7 @@ export default function AddSubscriptionModal({
         >
           <View style={styles.headerRow}>
             {logoSource ? (
-              <Image source={logoSource} style={styles.logo} />
+              <Image source={logoSource} style={styles.logo} testID="subscription-logo" />
             ) : (
               <View style={[styles.logo, { backgroundColor: colors.surface }]} />
             )}

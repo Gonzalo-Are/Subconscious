@@ -28,7 +28,14 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 };
 
 // Watch the whole workspace
-config.watchFolders = [workspaceRoot];
+// config.watchFolders = [workspaceRoot];
+
+// Optimize watchFolders for Windows performance
+// Only watch the root node_modules and specific local packages
+config.watchFolders = [
+  path.resolve(workspaceRoot, "node_modules"),
+  path.resolve(workspaceRoot, "packages/schemas"),
+];
 
 // Ensure Metro can resolve modules from the workspace root
 config.resolver.nodeModulesPaths = [
