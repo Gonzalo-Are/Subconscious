@@ -76,6 +76,7 @@
     "jest-expo": "~54.0.13",
     "jest-junit": "^16.0.0",
     "react-test-renderer": "19.1.0",
+    "ts-jest": "^29.4.5",
     "typescript": "~5.9.2"
   },
   "jest": {

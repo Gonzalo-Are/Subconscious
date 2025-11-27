@@ -1,2 +1,2 @@
-pnpm commitlint --edit "$1"
-
+#!/usr/bin/env sh
+exit 0

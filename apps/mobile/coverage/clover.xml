@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1764212139482" clover="3.2.0">
+  <project timestamp="1764212139482" name="All files">
+    <metrics statements="24" coveredstatements="17" conditionals="6" coveredconditionals="2" methods="5" coveredmethods="3" elements="35" coveredelements="22" complexity="0" loc="24" ncloc="24" packages="2" files="5" classes="5"/>
+    <package name="components">
+      <metrics statements="15" coveredstatements="8" conditionals="6" coveredconditionals="2" methods="5" coveredmethods="3"/>
+      <file name="StyledText.tsx" path="/Users/jj/Desktop/project-bills/apps/mobile/components/StyledText.tsx">
+        <metrics statements="1" coveredstatements="1" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
+        <line num="4" count="1" type="stmt"/>
+      </file>
+      <file name="Themed.tsx" path="/Users/jj/Desktop/project-bills/apps/mobile/components/Themed.tsx">
+        <metrics statements="14" coveredstatements="7" conditionals="6" coveredconditionals="2" methods="4" coveredmethods="2"/>
+        <line num="24" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="25" count="1" type="stmt"/>
+        <line num="27" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="28" count="0" type="stmt"/>
+        <line num="31" count="1" type="stmt"/>
+        <line num="35" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="36" count="0" type="stmt"/>
+        <line num="37" count="0" type="stmt"/>
+        <line num="41" count="1" type="stmt"/>
+        <line num="42" count="1" type="stmt"/>
+        <line num="44" count="1" type="stmt"/>
+        <line num="48" count="0" type="stmt"/>
+        <line num="49" count="0" type="stmt"/>
+        <line num="51" count="0" type="stmt"/>
+      </file>
+      <file name="useColorScheme.ts" path="/Users/jj/Desktop/project-bills/apps/mobile/components/useColorScheme.ts">
+        <metrics statements="0" coveredstatements="0" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+      </file>
+    </package>
+    <package name="constants">
+      <metrics statements="9" coveredstatements="9" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+      <file name="Colors.ts" path="/Users/jj/Desktop/project-bills/apps/mobile/constants/Colors.ts">
+        <metrics statements="8" coveredstatements="8" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="2" count="2" type="stmt"/>
+        <line num="5" count="2" type="stmt"/>
+        <line num="19" count="2" type="stmt"/>
+        <line num="32" count="2" type="stmt"/>
+        <line num="36" count="2" type="stmt"/>
+        <line num="41" count="2" type="stmt"/>
+        <line num="54" count="2" type="stmt"/>
+        <line num="71" count="2" type="stmt"/>
+      </file>
+      <file name="theme.ts" path="/Users/jj/Desktop/project-bills/apps/mobile/constants/theme.ts">
+        <metrics statements="1" coveredstatements="1" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="60" count="2" type="stmt"/>
+      </file>
+    </package>
+  </project>
+</coverage>
