@@ -2,20 +2,28 @@ import Theme from "@/constants/Colors";
 import { useAuth } from "@clerk/clerk-expo";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useRouter } from "expo-router";
-import { Pressable } from "react-native";
+import { Alert, Pressable } from "react-native";
 
 export function SignOutButton() {
   const router = useRouter();
   const { isSignedIn, signOut, isLoaded } = useAuth();
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      router.replace("/(auth)/sign-in");
+    } catch (error) {
+      Alert.alert("Sign Out Failed", "Unable to sign out. Please try again.", [{ text: "OK" }]);
+    }
+  };
+
+  const navigateToSignIn = () => {
+    router.replace("/(auth)/sign-in");
+  };
+
   if (isLoaded && isSignedIn) {
     return (
-      <Pressable
-        onPress={async () => {
-          await signOut();
-          router.replace("/(auth)/sign-in");
-        }}
-      >
+      <Pressable onPress={handleSignOut}>
         {({ pressed }) => (
           <FontAwesome
             name="sign-out"
@@ -29,7 +37,7 @@ export function SignOutButton() {
   }
 
   return (
-    <Pressable onPress={() => router.push("/(auth)/sign-in")}>
+    <Pressable onPress={navigateToSignIn}>
       {({ pressed }) => (
         <FontAwesome
           name="sign-in"
