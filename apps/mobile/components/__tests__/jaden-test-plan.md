@@ -19,6 +19,7 @@
 - **What to test:**
   - Given mocked search results, HitsList renders each result item.
   - Verifies a piece of text from each result is present (e.g., name).
+  - Test empty state rendering (what does the component show when results = []?)
 - **Type of test:** Component rendering test (React Testing Library)
 
 ### Test 3 — Component: SearchBoxRN
