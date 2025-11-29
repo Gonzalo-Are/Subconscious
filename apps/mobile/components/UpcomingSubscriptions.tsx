@@ -1,7 +1,7 @@
 import { useTheme } from "@/components/Themed";
 import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { formatAmountCents } from "@/lib/money";
-import type { Subscription } from "@/types/subscription";
+import { type UpcomingBill, getUpcomingBills } from "@/lib/subscriptions";
 import { useMemo } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
@@ -10,10 +10,7 @@ export default function UpcomingSubscriptions() {
   const { subscriptions } = useSubscriptions();
 
   const upcoming = useMemo(() => {
-    const sorted = [...subscriptions].sort((a, b) => {
-      return new Date(a.firstChargeDate).getTime() - new Date(b.firstChargeDate).getTime();
-    });
-    return sorted.slice(0, 5);
+    return getUpcomingBills(subscriptions);
   }, [subscriptions]);
 
   if (upcoming.length === 0) {
@@ -26,12 +23,12 @@ export default function UpcomingSubscriptions() {
     );
   }
 
-  const renderItem = ({ item }: { item: Subscription }) => (
+  const renderItem = ({ item }: { item: UpcomingBill }) => (
     <View style={[styles.item, { borderColor: colors.border }]}>
       <View>
         <Text style={[styles.name, { color: colors.text }]}>{item.name}</Text>
         <Text style={[styles.date, { color: colors.textMuted }]}>
-          Next: {new Date(item.firstChargeDate).toLocaleDateString()}
+          Next: {item.nextChargeDate.toLocaleDateString()}
         </Text>
       </View>
       <Text style={[styles.amount, { color: colors.text }]}>
