@@ -5,12 +5,13 @@ export interface UpcomingBill extends Subscription {
   nextChargeDate: Date;
 }
 
+// produces the next three upcoming bills from a list of subscriptions,
+// sorted by soonest `nextchargedate` first.
 export function getUpcomingBills(subscriptions: Subscription[]): UpcomingBill[] {
   return subscriptions
-    .filter((sub) => sub.firstChargeDate && sub.occurrence)
-    .map((sub) => ({
-      ...sub,
-      nextChargeDate: getNextChargeDate(sub.firstChargeDate, sub.occurrence),
+    .map((subscription) => ({
+      ...subscription,
+      nextChargeDate: getNextChargeDate(subscription.firstChargeDate, subscription.occurrence),
     }))
     .sort((a, b) => a.nextChargeDate.getTime() - b.nextChargeDate.getTime())
     .slice(0, 3);

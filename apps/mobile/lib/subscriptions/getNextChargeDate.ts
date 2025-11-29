@@ -1,25 +1,37 @@
-export function getNextChargeDate(firstChargeDate: string, occurrence: string): Date {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+import type { Subscription } from "@/types/subscription";
+
+type OccurrenceInput = Subscription["occurrence"] | "";
+
+// calculates the next charge date based on the original first charge date
+// and the subscription occurrence. if the first charge date is in the past,
+// the date is advanced by one occurrence period until it is on or after today.
+//
+// if `occurrence` is an empty string, it defaults to "monthly" for robustness.
+export function getNextChargeDate(firstChargeDate: string, occurrence: OccurrenceInput): Date {
+  const todayAtMidnight = new Date();
+  todayAtMidnight.setHours(0, 0, 0, 0);
 
   const [year, month, day] = firstChargeDate.split("-").map(Number);
-  const candidate = new Date(year, month - 1, day);
-  candidate.setHours(0, 0, 0, 0);
+  const nextChargeDateCandidate = new Date(year, month - 1, day);
+  nextChargeDateCandidate.setHours(0, 0, 0, 0);
 
-  const period = (d: Date) => {
-    const occ = (occurrence || "monthly").toLowerCase();
-    if (occ === "weekly") {
-      d.setDate(d.getDate() + 7);
-    } else if (occ === "yearly") {
-      d.setFullYear(d.getFullYear() + 1);
+  const normalizedOccurrence: Subscription["occurrence"] = (
+    occurrence || "monthly"
+  ).toLowerCase() as Subscription["occurrence"];
+
+  function advanceToNextPeriod(dateToAdvance: Date): void {
+    if (normalizedOccurrence === "weekly") {
+      dateToAdvance.setDate(dateToAdvance.getDate() + 7);
+    } else if (normalizedOccurrence === "yearly") {
+      dateToAdvance.setFullYear(dateToAdvance.getFullYear() + 1);
     } else {
-      d.setMonth(d.getMonth() + 1);
+      dateToAdvance.setMonth(dateToAdvance.getMonth() + 1);
     }
-  };
-
-  while (candidate.getTime() < today.getTime()) {
-    period(candidate);
   }
 
-  return candidate;
+  while (nextChargeDateCandidate.getTime() < todayAtMidnight.getTime()) {
+    advanceToNextPeriod(nextChargeDateCandidate);
+  }
+
+  return nextChargeDateCandidate;
 }

@@ -11,7 +11,7 @@ function TestComponent() {
   const api = useDeepSearch();
   useEffect(() => {
     latest = api;
-  });
+  }, [api]);
   return null;
 }
 
