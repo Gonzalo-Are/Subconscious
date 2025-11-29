@@ -77,7 +77,7 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="dashbord"
+        name="dashboard"
         options={{
           title: "Dashboard",
           tabBarIcon: ({ color }) => <TabBarIcon name="bar-chart" color={color} />,
