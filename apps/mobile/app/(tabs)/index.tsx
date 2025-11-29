@@ -1,15 +1,16 @@
-import { Text, View, useTheme } from "@/components/Themed";
+import { Text, View } from "@/components/Themed";
 import UpcomingSubscriptions from "@/components/UpcomingSubscriptions"; // ✅ Added
 import { HitsList } from "@/components/search/HitsList";
 import { SearchBoxRN } from "@/components/search/SearchBoxRN";
 import { TYPESENSE_HOST, TYPESENSE_SEARCH_API_KEY, missingConfig } from "@/constants/env";
+import type React from "react";
 import { useMemo } from "react";
 import { Configure, connectStateResults } from "react-instantsearch-core";
 import { InstantSearch } from "react-instantsearch-native";
 import { StyleSheet } from "react-native";
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter";
 
-export default function HomeScreen() {
+export default function HomeScreen(): React.ReactElement {
   const typesenseAdapter = useMemo(() => {
     return new TypesenseInstantSearchAdapter({
       server: {
@@ -26,7 +27,7 @@ export default function HomeScreen() {
   type SearchState = { query?: string } | undefined;
   const ConditionalHits = connectStateResults(function ConditionalHitsBase({
     searchState,
-  }: { searchState: SearchState }) {
+  }: { searchState: SearchState }): React.ReactElement | null {
     const query = typeof searchState?.query === "string" ? searchState.query.trim() : "";
     if (query.length === 0) {
       return (
