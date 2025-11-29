@@ -1,5 +1,6 @@
 import { Text, View, useTheme } from "@/components/Themed";
 import { useSubscriptions } from "@/hooks/useSubscriptions";
+import type React from "react";
 import { useMemo } from "react";
 import { View as RNView, ScrollView, StyleSheet } from "react-native";
 import {
@@ -16,7 +17,7 @@ import {
 
 const CHART_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"];
 
-export default function TrendsScreen() {
+export default function TrendsScreen(): React.ReactElement {
   const { colors } = useTheme();
   const { subscriptions } = useSubscriptions();
 
