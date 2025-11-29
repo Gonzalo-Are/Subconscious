@@ -4,11 +4,14 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useRouter } from "expo-router";
 import { Alert, Pressable } from "react-native";
 
+const ICON_SIZE: number = 25;
+const PRESSED_OPACITY: number = 0.5;
+
 export function SignOutButton() {
   const router = useRouter();
   const { isSignedIn, signOut, isLoaded } = useAuth();
 
-  const handleSignOut = async () => {
+  const handleSignOut = async (): Promise<void> => {
     try {
       await signOut();
       router.replace("/(auth)/sign-in");
@@ -17,7 +20,7 @@ export function SignOutButton() {
     }
   };
 
-  const navigateToSignIn = () => {
+  const handleNavigateToSignIn = (): void => {
     router.replace("/(auth)/sign-in");
   };
 
@@ -27,9 +30,9 @@ export function SignOutButton() {
         {({ pressed }) => (
           <FontAwesome
             name="sign-out"
-            size={25}
+            size={ICON_SIZE}
             color={Theme.light.text}
-            style={{ opacity: pressed ? 0.5 : 1 }}
+            style={{ opacity: pressed ? PRESSED_OPACITY : 1 }}
           />
         )}
       </Pressable>
@@ -37,13 +40,13 @@ export function SignOutButton() {
   }
 
   return (
-    <Pressable onPress={navigateToSignIn}>
+    <Pressable onPress={handleNavigateToSignIn}>
       {({ pressed }) => (
         <FontAwesome
           name="sign-in"
-          size={25}
+          size={ICON_SIZE}
           color={Theme.light.text}
-          style={{ opacity: pressed ? 0.5 : 1 }}
+          style={{ opacity: pressed ? PRESSED_OPACITY : 1 }}
         />
       )}
     </Pressable>

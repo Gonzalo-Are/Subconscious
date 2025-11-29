@@ -1,21 +1,22 @@
-import { SignIn } from '@clerk/clerk-expo/web';
-import { View, StyleSheet } from 'react-native';
+import { SignIn } from "@clerk/clerk-expo/web";
+import { StyleSheet, View } from "react-native";
+
+const AUTH_BACKGROUND_COLOR: string = "#5fc9ac";
 
 export default function SignInPage() {
   return (
     <View style={styles.container}>
-      <SignIn
-      signUpUrl="/sign-up" />
+      <SignIn signUpUrl="/sign-up" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1, // Takes full screen height
-    justifyContent: 'center', // Centers content vertically
-    alignItems: 'center', // Centers content horizontally
-    padding: 20, // Optional: Add some padding if you need space around the content
-    backgroundColor: '#5fc9ac',
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+    backgroundColor: AUTH_BACKGROUND_COLOR,
   },
 });
