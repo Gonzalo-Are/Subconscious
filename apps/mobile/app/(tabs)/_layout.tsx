@@ -5,9 +5,9 @@ import * as SecureStore from "expo-secure-store";
 import type React from "react";
 import { Platform, Pressable, View } from "react-native";
 
-import { useClientOnlyValue } from "@/components/useClientOnlyValue";
-import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { useClientOnlyValue } from "@/hooks/useClientOnlyValue";
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { useAuth } from "@clerk/clerk-expo";
 import { SignOutButton } from "../(auth)/SignOutButton";
 
