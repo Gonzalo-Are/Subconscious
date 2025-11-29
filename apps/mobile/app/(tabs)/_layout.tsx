@@ -1,25 +1,24 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Link, Tabs, useRouter } from "expo-router";
-import * as SecureStore from "expo-secure-store";
+import { Tabs } from "expo-router";
 import type React from "react";
-import { Platform, Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import Colors from "@/constants/Colors";
 import { useClientOnlyValue } from "@/hooks/useClientOnlyValue";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { useAuth } from "@clerk/clerk-expo";
 import { SignOutButton } from "../(auth)/SignOutButton";
 
 // Tab Bar icon component
-function TabBarIcon(props: {
+interface TabBarIconProps {
   name: React.ComponentProps<typeof FontAwesome>["name"];
   color: string;
-}) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
 }
 
-export default function TabLayout() {
+function TabBarIcon({ name, color }: TabBarIconProps): React.ReactElement {
+  return <FontAwesome size={28} style={{ marginBottom: -3 }} name={name} color={color} />;
+}
+
+export default function TabLayout(): React.ReactElement {
   const colorScheme = useColorScheme();
   const scheme = (colorScheme ?? "light") as "light" | "dark";
 
