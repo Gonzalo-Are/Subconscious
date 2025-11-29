@@ -22,8 +22,7 @@ import { Bell, Cog } from "lucide-react-native";
 //charts
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import { getNextChargeDate } from "./utils/getNextChargeDate";
-import { getUpcomingBills } from "./utils/getUpcomingBills";
+import { getUpcomingBills } from "@/lib/subscriptions";
 
 export default function OverviewScreen() {
   const { colors } = useTheme();
