@@ -1,3 +1,4 @@
+import type React from "react";
 import {
   Alert,
   Modal,
@@ -17,9 +18,13 @@ import { getUpcomingBills } from "@/lib/subscriptions";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
 import { useEffect, useMemo, useState } from "react";
 
-export default function BudgetScreen() {
+const BUDGET_WARNING_THRESHOLD = 80;
+const ALERTS_SLICE_MAX = 3;
+const DEFAULT_DAYS_BEFORE = 3;
+
+export default function BudgetScreen(): React.ReactElement {
   const { colors } = useTheme();
-  const me = useAccount(AppAccountSchema, {
+  const account = useAccount(AppAccountSchema, {
     resolve: {
       root: {
         subscriptions: true,
@@ -29,20 +34,20 @@ export default function BudgetScreen() {
   });
 
   // subscription data
-  const subscriptionsSource = me.$isLoaded ? me.root.subscriptions : undefined;
+  const subscriptionsSource = account.$isLoaded ? account.root.subscriptions : undefined;
   const subscriptions: Subscription[] = useMemo(() => {
     const parsed = subscriptionSchema.array().safeParse(subscriptionsSource ?? []);
     return parsed.success ? parsed.data : [];
   }, [subscriptionsSource]);
 
   // budget
-  const budgetCents = me.$isLoaded ? (me.root.budgetCents ?? 0) : 0;
-  const setBudget = (amountCents: number) => {
-    if (!me.$isLoaded) return;
-    me.root.$jazz.set("budgetCents", amountCents);
+  const budgetCents = account.$isLoaded ? (account.root.budgetCents ?? 0) : 0;
+  const setBudget = (amountCents: number): void => {
+    if (!account.$isLoaded) return;
+    account.root.$jazz.set("budgetCents", amountCents);
   };
 
-  const [inputBudget, setInputBudget] = useState((budgetCents / 100).toString());
+  const [inputBudget, setInputBudget] = useState<string>((budgetCents / 100).toString());
 
   useEffect(() => {
     setInputBudget((budgetCents / 100).toString());
@@ -55,13 +60,15 @@ export default function BudgetScreen() {
   const upcomingBills = useMemo(() => getUpcomingBills(subscriptions), [subscriptions]);
 
   // notification settings
-  const notificationSettings = me.$isLoaded ? me.root.notificationSettings : undefined;
+  const notificationSettings = account.$isLoaded ? account.root.notificationSettings : undefined;
   const enabled = notificationSettings?.$isLoaded ? !!notificationSettings.enabled : false;
-  const daysBefore = notificationSettings?.$isLoaded ? (notificationSettings.daysBefore ?? 3) : 3;
+  const daysBefore = notificationSettings?.$isLoaded
+    ? (notificationSettings.daysBefore ?? DEFAULT_DAYS_BEFORE)
+    : DEFAULT_DAYS_BEFORE;
 
   // modal states
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [alertsOpen, setAlertsOpen] = useState<boolean>(false);
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
 
   // alert notification effect
@@ -91,7 +98,7 @@ export default function BudgetScreen() {
         .filter(
           (a) => a.diffDays >= 0 && a.diffDays <= daysBefore && !dismissedAlerts.includes(a.name),
         )
-        .slice(0, 3)
+        .slice(0, ALERTS_SLICE_MAX)
     : [];
 
   return (
@@ -140,7 +147,7 @@ export default function BudgetScreen() {
           {budgetCents > 0 ? `$${(budgetCents / 100).toFixed(2)}` : "No budget set"}
         </Text>
 
-        {percentUsed >= 80 && (
+        {percentUsed >= BUDGET_WARNING_THRESHOLD && (
           <Text style={[styles.warning, { color: colors.danger }]}>
             ⚠️ {percentUsed >= 100 ? "Over budget!" : "Approaching budget limit"}
           </Text>
