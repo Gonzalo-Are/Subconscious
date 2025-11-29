@@ -17,7 +17,7 @@ import { useAccount } from "@/components/jazz/useAccount";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
 
 import NotificationSettings from "@/components/NotificationSettings";
-import { Bell, Cog } from "lucide-react-native";
+import { AlertsIcon, BellSettingsIcon } from "@/components/ui/NotificationIcons";
 
 //charts
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -515,54 +515,3 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 });
-
-export function BellSettingsIcon({ color = "#000", size = 24 }) {
-  return (
-    <View style={{ width: size, height: size }}>
-      <Bell size={size} />
-      <View
-        style={{
-          position: "absolute",
-          right: -2,
-          bottom: -1,
-        }}
-      >
-        <Cog size={size * 0.65} />
-      </View>
-    </View>
-  );
-}
-
-function AlertsIcon({ count, color, size = 24 }) {
-  return (
-    <View style={{ width: size, height: size }}>
-      <Bell size={size} color={color} />
-
-      {count > 0 && (
-        <View
-          style={{
-            position: "absolute",
-            top: -4,
-            right: -4,
-            backgroundColor: "red",
-            borderRadius: 999,
-            width: 16,
-            height: 16,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              color: "white",
-              fontSize: 10,
-              fontWeight: "700",
-            }}
-          >
-            {count}
-          </Text>
-        </View>
-      )}
-    </View>
-  );
-}
