@@ -61,14 +61,6 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="overview"
-        options={{
-          title: "Overview",
-          tabBarIcon: ({ color }) => <TabBarIcon name="pie-chart" color={color} />,
-        }}
-      />
-
-      <Tabs.Screen
         name="subscriptions"
         options={{
           title: "Subscriptions",
@@ -77,10 +69,18 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="dashboard"
+        name="budget"
         options={{
-          title: "Dashboard",
-          tabBarIcon: ({ color }) => <TabBarIcon name="bar-chart" color={color} />,
+          title: "Budget",
+          tabBarIcon: ({ color }) => <TabBarIcon name="dollar" color={color} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="trends"
+        options={{
+          title: "Trends",
+          tabBarIcon: ({ color }) => <TabBarIcon name="line-chart" color={color} />,
         }}
       />
 
