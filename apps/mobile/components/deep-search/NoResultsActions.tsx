@@ -48,7 +48,7 @@ function NoResultsActionsBase({
   const displayQuery = query.length > 20 ? `${query.slice(0, 19)}…` : query;
 
   return (
-    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.card }]}>
+    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
       <Text style={[styles.title, { color: colors.text }]}>
         {hasResults ? "Want broader results?" : "No results"}
       </Text>

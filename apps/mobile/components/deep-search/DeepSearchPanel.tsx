@@ -20,7 +20,9 @@ export default function DeepSearchPanel({
       : "";
   const displayQuery = rawQuery.length > 60 ? `${rawQuery.slice(0, 59)}…` : rawQuery;
   return (
-    <View style={[styles.deepPanel, { borderColor: colors.border, backgroundColor: colors.card }]}>
+    <View
+      style={[styles.deepPanel, { borderColor: colors.border, backgroundColor: colors.surface }]}
+    >
       {state.status === "running" ? (
         <>
           <Text style={[styles.panelTitle, { color: colors.text }]}>Deep search in progress</Text>
