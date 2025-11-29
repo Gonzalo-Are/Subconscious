@@ -1,3 +1,4 @@
+const { withNativeWind } = require("nativewind/metro");
 const { getDefaultConfig } = require("expo/metro-config");
 const path = require("node:path");
 
@@ -57,4 +58,4 @@ config.resolver.extraNodeModules = {
 // Handle WebAssembly on web
 config.resolver.assetExts = Array.from(new Set([...(config.resolver.assetExts || []), "wasm"]));
 
-module.exports = config;
+module.exports = withNativeWind(config, { input: "./constants/global.css" });
