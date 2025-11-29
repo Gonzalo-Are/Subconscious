@@ -1,29 +1,25 @@
 import { FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
-import { AppAccountSchema } from "@/components/jazz/schema";
-import { useAccount } from "@/components/jazz/useAccount";
 import { useMerchantLogo } from "@/hooks/useMerchantLogo";
+import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { formatAmountCents } from "@/lib/money";
-import { type Subscription, subscriptionSchema } from "@/types/subscription";
 
 export default function SubscriptionsScreen() {
   const { colors } = useTheme();
-  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
-  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
-  const items: Subscription[] = parsed.success ? parsed.data : [];
+  const { subscriptions, isLoaded, account } = useSubscriptions();
 
   const removeById = (id: string) => {
-    if (!me.$isLoaded) return;
-    const next = items.filter((s) => s.id !== id);
-    me.root.$jazz.set("subscriptions", next);
+    if (!isLoaded) return;
+    const next = subscriptions.filter((s) => s.id !== id);
+    account.root.$jazz.set("subscriptions", next);
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Subscriptions</Text>
       <FlatList
-        data={items}
+        data={subscriptions}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ gap: 8 }}
         renderItem={({ item }) => (

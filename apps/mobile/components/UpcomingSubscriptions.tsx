@@ -1,24 +1,14 @@
 import { useTheme } from "@/components/Themed";
-import { AppAccountSchema } from "@/components/jazz/schema";
-import { useAccount } from "@/components/jazz/useAccount";
+import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { formatAmountCents } from "@/lib/money";
-import { subscriptionSchema } from "@/types/subscription";
-import React, { useMemo } from "react";
+import type { Subscription } from "@/types/subscription";
+import { useMemo } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
-
-interface Subscription {
-  id: string;
-  name: string;
-  amountCents: number;
-  occurrence: string;
-  firstChargeDate: string;
-}
 
 export default function UpcomingSubscriptions() {
   const { colors } = useTheme();
-  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
-  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
-  const subscriptions: Subscription[] = parsed.success ? parsed.data : [];
+  const { subscriptions } = useSubscriptions();
+
   const upcoming = useMemo(() => {
     const sorted = [...subscriptions].sort((a, b) => {
       return new Date(a.firstChargeDate).getTime() - new Date(b.firstChargeDate).getTime();

@@ -1,7 +1,5 @@
 import { Text, View, useTheme } from "@/components/Themed";
-import { AppAccountSchema } from "@/components/jazz/schema";
-import { useAccount } from "@/components/jazz/useAccount";
-import { type Subscription, subscriptionSchema } from "@/types/subscription";
+import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { useMemo } from "react";
 import { View as RNView, ScrollView, StyleSheet } from "react-native";
 import {
@@ -18,10 +16,7 @@ import {
 
 export default function DashboardScreen() {
   const { colors } = useTheme();
-  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
-  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
-  const subscriptions: Subscription[] = parsed.success ? parsed.data : [];
-  const budgetCents = me.$isLoaded ? (me.root.budgetCents ?? 0) : 0;
+  const { subscriptions, budgetCents } = useSubscriptions();
 
   const spendingByMerchant = useMemo(() => {
     const totals: Record<string, number> = {};
