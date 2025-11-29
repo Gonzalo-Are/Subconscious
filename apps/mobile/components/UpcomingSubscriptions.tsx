@@ -2,10 +2,11 @@ import { useTheme } from "@/components/Themed";
 import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { formatAmountCents } from "@/lib/money";
 import { type UpcomingBill, getUpcomingBills } from "@/lib/subscriptions";
+import type React from "react";
 import { useMemo } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
-export default function UpcomingSubscriptions() {
+export default function UpcomingSubscriptions(): React.ReactElement {
   const { colors } = useTheme();
   const { subscriptions } = useSubscriptions();
 
@@ -23,7 +24,7 @@ export default function UpcomingSubscriptions() {
     );
   }
 
-  const renderItem = ({ item }: { item: UpcomingBill }) => (
+  const renderItem = ({ item }: { item: UpcomingBill }): React.ReactElement => (
     <View style={[styles.item, { borderColor: colors.border }]}>
       <View>
         <Text style={[styles.name, { color: colors.text }]}>{item.name}</Text>

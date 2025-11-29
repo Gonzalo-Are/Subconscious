@@ -3,6 +3,7 @@
  * https://docs.expo.io/guides/color-schemes/
  */
 
+import type React from "react";
 import { Text as DefaultText, View as DefaultView } from "react-native";
 
 import Colors from "@/constants/Colors";
@@ -32,21 +33,25 @@ function useThemeColor(
   return Colors[theme][colorName];
 }
 
-export function useTheme() {
+export function useTheme(): {
+  scheme: "light" | "dark";
+  colors: typeof Colors.light;
+  tokens: typeof tokens;
+} {
   const colorScheme = useColorScheme();
   const scheme = colorScheme === "dark" ? "dark" : "light";
   const colors = Colors[scheme];
   return { scheme, colors, tokens };
 }
 
-export function Text(props: TextProps) {
+export function Text(props: TextProps): React.ReactElement {
   const { style, lightColor, darkColor, ...otherProps } = props;
   const color = useThemeColor({ light: lightColor, dark: darkColor }, "text");
 
   return <DefaultText style={[{ color }, style]} {...otherProps} />;
 }
 
-export function View(props: ViewProps) {
+export function View(props: ViewProps): React.ReactElement {
   const { style, lightColor, darkColor, ...otherProps } = props;
   const backgroundColor = useThemeColor({ light: lightColor, dark: darkColor }, "background");
 

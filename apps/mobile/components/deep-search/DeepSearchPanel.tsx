@@ -1,18 +1,21 @@
 import { Text, View, useTheme } from "@/components/Themed";
 import type { DeepSearchState } from "@/lib/deep-search";
+import type React from "react";
 import { StyleSheet, TouchableOpacity } from "react-native";
+
+interface DeepSearchPanelProps {
+  state: DeepSearchState;
+  onRetry: () => void;
+  onRefresh: () => void;
+  onDismiss: () => void;
+}
 
 export default function DeepSearchPanel({
   state,
   onRetry,
   onRefresh,
   onDismiss,
-}: {
-  state: DeepSearchState;
-  onRetry: () => void;
-  onRefresh: () => void;
-  onDismiss: () => void;
-}) {
+}: DeepSearchPanelProps): React.ReactElement {
   const { colors } = useTheme();
   const rawQuery =
     state.status === "running" || state.status === "succeeded" || state.status === "failed"

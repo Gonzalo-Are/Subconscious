@@ -1,19 +1,29 @@
 import { HitItem } from "@/components/search/HitItem";
 import type { SubscriptionHit } from "@/types/search";
+import type React from "react";
 import { connectHits } from "react-instantsearch-core";
 import { FlatList } from "react-native";
 
-export const HitsList = connectHits(function HitsBase({ hits }: { hits: SubscriptionHit[] }) {
+interface HitsBaseProps {
+  hits: SubscriptionHit[];
+}
+
+function getHitKey(hit: SubscriptionHit, index: number): string {
+  const candidate = hit as unknown as { objectID?: string; id?: string };
+  if (typeof candidate.objectID === "string") {
+    return candidate.objectID;
+  }
+  if (typeof candidate.id === "string") {
+    return candidate.id;
+  }
+  return String(index);
+}
+
+export const HitsList = connectHits(function HitsBase({ hits }: HitsBaseProps): React.ReactElement {
   return (
     <FlatList
       data={hits}
-      keyExtractor={(item, index) => {
-        const objectID = (item as unknown as { objectID?: string }).objectID;
-        const id = (item as unknown as { id?: string }).id;
-        if (typeof objectID === "string") return objectID;
-        if (typeof id === "string") return id;
-        return String(index);
-      }}
+      keyExtractor={(item, index) => getHitKey(item, index)}
       renderItem={({ item }) => <HitItem hit={item} />}
       keyboardShouldPersistTaps="handled"
     />

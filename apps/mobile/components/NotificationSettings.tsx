@@ -1,25 +1,26 @@
 import { AppAccountSchema } from "@/components/jazz/schema";
 import { useAccount } from "@/components/jazz/useAccount";
 import { useState } from "react";
+import type React from "react";
 import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 
-export default function NotificationSettings() {
+export default function NotificationSettings(): React.ReactElement {
   const me = useAccount(AppAccountSchema, { resolve: { root: { notificationSettings: true } } });
   const enabled = me.$isLoaded ? !!me.root.notificationSettings?.enabled : false;
   const daysBefore = me.$isLoaded ? (me.root.notificationSettings?.daysBefore ?? 3) : 3;
 
-  const setEnabled = (v: boolean) => {
+  const setEnabled = (v: boolean): void => {
     if (!me.$isLoaded) return;
     const next = { enabled: v, daysBefore };
     me.root.$jazz.set("notificationSettings", next);
   };
-  const setDaysBefore = (v: number) => {
+  const setDaysBefore = (v: number): void => {
     if (!me.$isLoaded) return;
     const next = { enabled, daysBefore: v };
     me.root.$jazz.set("notificationSettings", next);
   };
 
-  const [localDays, setLocalDays] = useState(daysBefore.toString());
+  const [localDays, setLocalDays] = useState<string>(daysBefore.toString());
 
   return (
     <View style={styles.container}>
@@ -36,7 +37,7 @@ export default function NotificationSettings() {
           style={styles.input}
           keyboardType="numeric"
           value={localDays}
-          onChangeText={(t) => {
+          onChangeText={(t: string): void => {
             setLocalDays(t);
             const num = Number(t);
             if (!Number.isNaN(num)) setDaysBefore(num);

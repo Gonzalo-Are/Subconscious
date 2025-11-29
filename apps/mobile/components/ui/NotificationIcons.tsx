@@ -1,5 +1,6 @@
 import { Text, View } from "@/components/Themed";
 import { Bell, Cog } from "lucide-react-native";
+import type React from "react";
 import { StyleSheet } from "react-native";
 
 interface BellSettingsIconProps {
@@ -7,7 +8,10 @@ interface BellSettingsIconProps {
   size?: number;
 }
 
-export function BellSettingsIcon({ color = "#000", size = 24 }: BellSettingsIconProps) {
+export function BellSettingsIcon({
+  color = "#000",
+  size = 24,
+}: BellSettingsIconProps): React.ReactElement {
   return (
     <View style={{ width: size, height: size }}>
       <Bell size={size} color={color} />
@@ -24,7 +28,7 @@ interface AlertsIconProps {
   size?: number;
 }
 
-export function AlertsIcon({ count, color, size = 24 }: AlertsIconProps) {
+export function AlertsIcon({ count, color, size = 24 }: AlertsIconProps): React.ReactElement {
   return (
     <View style={{ width: size, height: size }}>
       <Bell size={size} color={color} />

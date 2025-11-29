@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import type React from "react";
+import { useMemo, useState } from "react";
 import { Image, Modal, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Calendar, type DateData } from "react-native-calendars";
 
@@ -21,7 +22,7 @@ export default function AddSubscriptionModal({
   hit,
   merchantName,
   logoBase64,
-}: AddSubscriptionModalProps) {
+}: AddSubscriptionModalProps): React.ReactElement {
   const { colors } = useTheme();
   const [selectedDateStr, setSelectedDateStr] = useState<string>(
     new Date().toISOString().split("T")[0],
@@ -39,7 +40,7 @@ export default function AddSubscriptionModal({
     return { uri: `data:image/webp;base64,${logoBase64}` } as const;
   }, [logoBase64]);
 
-  const handleConfirm = () => {
+  const handleConfirm = (): void => {
     onConfirm(selectedDateStr);
   };
 

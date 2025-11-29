@@ -4,7 +4,11 @@ import { useClerk } from "@clerk/clerk-expo";
 import { JazzExpoProviderWithClerk } from "jazz-tools/expo";
 import type React from "react";
 
-export function JazzAndAuth({ children }: { children: React.ReactNode }) {
+interface JazzAndAuthProps {
+  children: React.ReactNode;
+}
+
+export function JazzAndAuth({ children }: JazzAndAuthProps): React.ReactElement {
   const clerk = useClerk();
   return (
     <JazzExpoProviderWithClerk

@@ -1,18 +1,21 @@
 import { useTheme } from "@/components/Themed";
+import type React from "react";
 import { connectSearchBox } from "react-instantsearch-core";
 import { TextInput } from "react-native";
+
+interface SearchBoxBaseProps {
+  currentRefinement: string;
+  refine: (value: string) => void;
+  autoFocus?: boolean;
+  inputRef?: React.RefObject<TextInput>;
+}
 
 export const SearchBoxRN = connectSearchBox(function SearchBoxBase({
   currentRefinement,
   refine,
   autoFocus,
   inputRef,
-}: {
-  currentRefinement: string;
-  refine: (value: string) => void;
-  autoFocus?: boolean;
-  inputRef?: React.RefObject<TextInput>;
-}) {
+}: SearchBoxBaseProps): React.ReactElement {
   const { colors } = useTheme();
   return (
     <TextInput
