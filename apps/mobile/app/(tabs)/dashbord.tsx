@@ -3,7 +3,12 @@ import { AppAccountSchema } from "@/components/jazz/schema";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
 import { useAccount } from "jazz-tools/expo";
 import { useMemo } from "react";
-import { View as RNView, ScrollView, StyleSheet } from "react-native";
+import {
+  View as RNView,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import {
   Bar,
   BarChart,
@@ -18,10 +23,17 @@ import {
 
 export default function DashboardScreen() {
   const { colors } = useTheme();
-  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
-  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
+  const { width } = useWindowDimensions();
+  const isSmallScreen = width < 600; // mobile breakpoint
+
+  const me = useAccount(AppAccountSchema, {
+    resolve: { root: { subscriptions: true } },
+  });
+  const parsed = subscriptionSchema.array().safeParse(
+    me.$isLoaded ? me.root.subscriptions : []
+  );
   const subscriptions: Subscription[] = parsed.success ? parsed.data : [];
-  const budgetCents = me.$isLoaded ? (me.root.budgetCents ?? 0) : 0;
+  const budgetCents = me.$isLoaded ? me.root.budgetCents ?? 0 : 0;
 
   const spendingByMerchant = useMemo(() => {
     const totals: Record<string, number> = {};
@@ -39,7 +51,10 @@ export default function DashboardScreen() {
     for (const s of subscriptions) {
       if (!s.firstChargeDate) continue;
       const d = new Date(s.firstChargeDate);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
+        2,
+        "0"
+      )}`;
       totals[key] = (totals[key] ?? 0) + s.amountCents / 100;
     }
     return Object.entries(totals)
@@ -47,31 +62,64 @@ export default function DashboardScreen() {
       .sort((a, b) => (a.month > b.month ? 1 : -1));
   }, [subscriptions]);
 
-  const topSubs = [...subscriptions].sort((a, b) => b.amountCents - a.amountCents).slice(0, 5);
+  const topSubs = [...subscriptions]
+    .sort((a, b) => b.amountCents - a.amountCents)
+    .slice(0, 5);
 
-  const totalSpent = subscriptions.reduce((sum, s) => sum + s.amountCents / 100, 0);
+  const totalSpent = subscriptions.reduce(
+    (sum, s) => sum + s.amountCents / 100,
+    0
+  );
   const totalBudget = budgetCents / 100 || 0;
-  const utilization = totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
+  const utilization =
+    totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={styles.grid}>
+      <View
+        style={[
+          styles.grid,
+          {
+            flexDirection: isSmallScreen ? "column" : "row",
+          },
+        ]}
+      >
         <View
-          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          style={[
+            styles.card,
+            {
+              width: isSmallScreen ? "100%" : "48%",
+              backgroundColor: colors.surface,
+            },
+          ]}
         >
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Quick Summary</Text>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>
+            Quick Summary
+          </Text>
 
           <Text style={styles.text}>
             Total Spending:{" "}
-            <Text style={{ fontWeight: "700", color: colors.text }}>${totalSpent.toFixed(2)}</Text>
+            <Text style={{ fontWeight: "700", color: colors.text }}>
+              ${totalSpent.toFixed(2)}
+            </Text>
           </Text>
 
           <Text style={styles.text}>Budget: ${totalBudget.toFixed(2)}</Text>
           <Text style={styles.text}>Utilization: {utilization.toFixed(1)}%</Text>
         </View>
 
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Spending by Subscription</Text>
+        <View
+          style={[
+            styles.card,
+            {
+              width: isSmallScreen ? "100%" : "48%",
+              backgroundColor: colors.surface,
+            },
+          ]}
+        >
+          <Text style={[styles.cardTitle, { color: colors.text }]}>
+            Spending by Subscription
+          </Text>
 
           {spendingByMerchant.length > 0 ? (
             <ResponsiveContainer width="100%" height={260}>
@@ -86,7 +134,10 @@ export default function DashboardScreen() {
                   label
                 >
                   {spendingByMerchant.map((slice, i) => (
-                    <Cell key={slice.name} fill={COLORS[i % COLORS.length]} />
+                    <Cell
+                      key={slice.name}
+                      fill={COLORS[i % COLORS.length]}
+                    />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -97,8 +148,18 @@ export default function DashboardScreen() {
           )}
         </View>
 
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Monthly Spending Trend</Text>
+        <View
+          style={[
+            styles.card,
+            {
+              width: isSmallScreen ? "100%" : "48%",
+              backgroundColor: colors.surface,
+            },
+          ]}
+        >
+          <Text style={[styles.cardTitle, { color: colors.text }]}>
+            Monthly Spending Trend
+          </Text>
 
           {monthlyTrend.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
@@ -114,20 +175,34 @@ export default function DashboardScreen() {
           )}
         </View>
 
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Top Subscriptions</Text>
+        <View
+          style={[
+            styles.card,
+            {
+              width: isSmallScreen ? "100%" : "48%",
+              backgroundColor: colors.surface,
+            },
+          ]}
+        >
+          <Text style={[styles.cardTitle, { color: colors.text }]}>
+            Top Subscriptions
+          </Text>
 
           {topSubs.length > 0 ? (
             topSubs.map((sub) => (
               <RNView key={sub.name} style={styles.row}>
-                <Text style={[styles.subName, { color: colors.text }]}>{sub.name}</Text>
+                <Text style={[styles.subName, { color: colors.text }]}>
+                  {sub.name}
+                </Text>
                 <Text style={[styles.subValue, { color: colors.textMuted }]}>
                   ${(sub.amountCents / 100).toFixed(2)}
                 </Text>
               </RNView>
             ))
           ) : (
-            <Text style={{ color: colors.textMuted }}>No subscriptions found</Text>
+            <Text style={{ color: colors.textMuted }}>
+              No subscriptions found
+            </Text>
           )}
         </View>
       </View>
@@ -136,20 +211,15 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  grid: {
+    flexWrap: "wrap",
+    justifyContent: "space-between",
     paddingHorizontal: 22,
     paddingTop: 20,
     gap: 20,
-    flexDirection: "row",
   },
-  header: {
-    fontSize: 32,
-    fontWeight: "700",
-    marginBottom: 12,
-  },
+
   card: {
-    width: "48%",
     borderRadius: 20,
     paddingVertical: 16,
     paddingHorizontal: 18,
@@ -162,10 +232,12 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 12,
   },
+
   text: {
     fontSize: 15,
     marginBottom: 6,
   },
+
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -173,19 +245,13 @@ const styles = StyleSheet.create({
     borderColor: "#e5e7eb",
     paddingVertical: 10,
   },
+
   subName: {
     fontSize: 16,
     fontWeight: "500",
   },
+
   subValue: {
     fontSize: 16,
-  },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    paddingHorizontal: 22,
-    paddingTop: 20,
-    gap: 20,
   },
 });
