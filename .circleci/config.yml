@@ -56,6 +56,11 @@ jobs:
           name: Run all tests
           command: pnpm test
 
+      - run:
+          name: Upload test reports to Bitbucket
+          when: always
+          command: node .circleci/scripts/upload-test-reports.mjs
+
       # store test results for CircleCI's test insights
       - store_test_results:
           path: apps/api/test-results
