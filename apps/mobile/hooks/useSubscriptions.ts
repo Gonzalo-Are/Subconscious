@@ -13,23 +13,23 @@ interface UseSubscriptionsResult {
 // hook to access the user's subscriptions with parsed and validated data.
 // consolidates the common pattern of loading and parsing subscriptions.
 export function useSubscriptions(): UseSubscriptionsResult {
-  const me = useAccount(AppAccountSchema, {
+  const account = useAccount(AppAccountSchema, {
     resolve: { root: { subscriptions: true } },
   });
 
-  const subscriptionsSource = me.$isLoaded ? me.root.subscriptions : undefined;
+  const rawSubscriptions = account.$isLoaded ? account.root.subscriptions : undefined;
 
   const subscriptions = useMemo(() => {
-    const parsed = subscriptionSchema.array().safeParse(subscriptionsSource ?? []);
-    return parsed.success ? parsed.data : [];
-  }, [subscriptionsSource]);
+    const validatedSubscriptions = subscriptionSchema.array().safeParse(rawSubscriptions ?? []);
+    return validatedSubscriptions.success ? validatedSubscriptions.data : [];
+  }, [rawSubscriptions]);
 
-  const budgetCents = me.$isLoaded ? (me.root.budgetCents ?? 0) : 0;
+  const budgetCents = account.$isLoaded ? (account.root.budgetCents ?? 0) : 0;
 
   return {
     subscriptions,
-    isLoaded: me.$isLoaded,
+    isLoaded: account.$isLoaded,
     budgetCents,
-    account: me,
+    account,
   };
 }
