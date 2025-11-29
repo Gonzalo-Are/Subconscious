@@ -1,15 +1,15 @@
-import { UserProfile } from "@clerk/clerk-expo/web"; // o "@clerk/clerk-react" si es web normal
+import { UserProfile } from "@clerk/clerk-expo/web";
+import type React from "react";
 import { View } from "react-native";
 
-
-export default function ProfilePage() {
+export default function ProfilePage(): React.ReactElement {
   return (
     <View
       style={{
         flex: 1,
-        justifyContent: "center", // centra verticalmente
-        alignItems: "center",     // centra horizontalmente
-        padding: 20
+        justifyContent: "center",
+        alignItems: "center",
+        padding: 20,
       }}
     >
       <UserProfile />
