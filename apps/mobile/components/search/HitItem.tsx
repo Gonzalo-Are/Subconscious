@@ -3,16 +3,10 @@ import { AppAccountSchema } from "@/components/jazz/schema";
 import { useAccount } from "@/components/jazz/useAccount";
 import AddSubscriptionModal from "@/components/search/AddSubscriptionModal";
 import { useMerchantLogo } from "@/hooks/useMerchantLogo";
+import type { SubscriptionHit } from "@/types/search";
 import { generateId, nowIso, subscriptionSchema } from "@/types/subscription";
 import { useState } from "react";
 import { Image, StyleSheet, TouchableOpacity } from "react-native";
-
-export type SubscriptionHit = {
-  name: string;
-  merchant_slug: string;
-  billing: { price: number; interval: "monthly" | "yearly" };
-  [key: string]: unknown;
-};
 
 export function HitItem({ hit }: { hit: SubscriptionHit }) {
   const { colors } = useTheme();

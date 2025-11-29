@@ -1,4 +1,5 @@
-import { HitItem, type SubscriptionHit } from "@/components/search/HitItem";
+import { HitItem } from "@/components/search/HitItem";
+import type { SubscriptionHit } from "@/types/search";
 import { connectHits } from "react-instantsearch-core";
 import { FlatList } from "react-native";
 
