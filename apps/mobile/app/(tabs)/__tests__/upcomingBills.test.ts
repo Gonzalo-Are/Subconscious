@@ -1,3 +1,4 @@
+import type { Subscription } from "@/types/subscription";
 import { getNextChargeDate } from "../utils/getNextChargeDate";
 import { getUpcomingBills } from "../utils/getUpcomingBills";
 
@@ -13,7 +14,7 @@ describe("Upcoming Bills Logic", () => {
     jest.useRealTimers();
   });
 
-  function buildUpcomingBills(subs: Subscription[]) {
+  function buildUpcomingBills(subs: Partial<Subscription>[]) {
     return subs
       .filter((s) => s.firstChargeDate && s.occurrence)
       .map((s) => ({
