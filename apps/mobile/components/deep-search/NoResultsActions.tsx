@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type React from "react";
 import { connectStateResults } from "react-instantsearch-core";
-import { Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 
 type SearchState = { query?: string } | undefined;
 
@@ -59,8 +59,11 @@ function NoResultsActionsBase({
       <TouchableOpacity
         disabled={disabled}
         onPress={() => onDeepSearch(query)}
-        className={`rounded-full py-3 px-5 self-start ${disabled ? "bg-neutral-200" : "bg-primary-600"}`}
+        className={`rounded-full py-3 px-5 self-start flex-row items-center gap-2 ${
+          disabled ? "bg-neutral-200" : "bg-primary-600"
+        }`}
       >
+        {isRunning && <ActivityIndicator size="small" color={disabled ? "#737373" : "white"} />}
         <Text
           className={`font-semibold max-w-full ${disabled ? "text-neutral-500" : "text-white"}`}
           numberOfLines={1}

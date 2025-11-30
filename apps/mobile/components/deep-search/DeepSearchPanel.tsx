@@ -1,6 +1,6 @@
 import type { DeepSearchState } from "@/lib/deep-search";
 import type React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 
 interface DeepSearchPanelProps {
   state: DeepSearchState;
@@ -27,7 +27,10 @@ export default function DeepSearchPanel({
     <View className="absolute bottom-8 left-4 right-4 bg-white rounded-3xl p-5 shadow-xl border border-neutral-100">
       {state.status === "running" ? (
         <>
-          <Text className="text-lg font-bold text-neutral-900 mb-2">Deep search in progress</Text>
+          <View className="flex-row items-center gap-3 mb-2">
+            <ActivityIndicator size="small" color="#0f172a" />
+            <Text className="text-lg font-bold text-neutral-900">Deep search in progress</Text>
+          </View>
           <Text className="text-neutral-500 text-sm leading-5">
             Searching and indexing for “{displayQuery}”… You can continue searching meanwhile.
           </Text>
