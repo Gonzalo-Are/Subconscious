@@ -35,11 +35,11 @@ export class SearchAgent extends DurableObject<Env> {
   async search(merchantSlug: string): Promise<MerchantWithSubscriptionsResponse> {
     const [merchant, subs] = await Promise.all([
       runMerchantAgent(this.env, this.ctx.id.toString(), merchantSlug, {
-        maxCycles: 6,
-        maxToolCalls: 3,
+        maxCycles: 12,
+        maxToolCalls: 9,
         debug: true,
       }),
-      runSearchAgent(this.env, merchantSlug, { maxCycles: 8, maxToolCalls: 4, debug: true }),
+      runSearchAgent(this.env, merchantSlug, { maxCycles: 16, maxToolCalls: 10, debug: true }),
     ]);
     const response = {
       merchant: {
