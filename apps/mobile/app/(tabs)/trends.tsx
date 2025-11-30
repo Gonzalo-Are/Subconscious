@@ -1,5 +1,6 @@
 import { SubscriptionItem } from "@/components/SubscriptionItem";
 import { useSubscriptions } from "@/hooks/useSubscriptions";
+import { doesSubscriptionChargeInMonth } from "@/lib/subscriptions/charges";
 import type { Subscription } from "@/types/subscription";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useRouter } from "expo-router";
@@ -29,32 +30,6 @@ const MONTHS_BACK = 5;
 const MONTHS_FORWARD = 1;
 const MAX_TOP_SUBSCRIPTIONS = 5;
 
-function doesSubscriptionChargeInMonth(
-  subscription: Subscription,
-  targetMonthIndex: number,
-  targetYear: number,
-): boolean {
-  const startDate = new Date(subscription.firstChargeDate);
-  const endOfTargetMonth = new Date(targetYear, targetMonthIndex + 1, 0);
-
-  // subscription must have started before or during the target month
-  const hasStartedBeforeOrDuringMonth = startDate <= endOfTargetMonth;
-
-  let chargesInMonth = false;
-
-  if (hasStartedBeforeOrDuringMonth) {
-    if (subscription.occurrence === "monthly") {
-      chargesInMonth = true;
-    } else if (subscription.occurrence === "yearly") {
-      // yearly subscriptions charge on the anniversary month, so we check if the start date is in the target month
-      const isAnniversaryMonth = startDate.getMonth() === targetMonthIndex;
-      chargesInMonth = isAnniversaryMonth;
-    }
-  }
-
-  return chargesInMonth;
-}
-
 function getBarColor(index: number, selectedIndex: number | null, isFuture: boolean): string {
   const isSelected = selectedIndex === index;
 
@@ -77,8 +52,8 @@ export default function TrendsScreen(): React.ReactElement {
   const { subscriptions } = useSubscriptions();
   const router = useRouter();
 
-  // tracks which bar on the chart is currently selected
-  const [selectedMonthIndex, setSelectedMonthIndex] = useState<number | null>(null);
+  const [selectedMonthIndex, setSelectedMonthIndex] = useState<number | null>(null); // tracks which bar on the chart is currently selected
+  const [expandedId, setExpandedId] = useState<string | null>(null); // tracks which subscription is expanded
 
   // calculates the total spend for the current and next month
   const spendMetrics = useMemo((): SpendMetrics => {
@@ -335,7 +310,12 @@ export default function TrendsScreen(): React.ReactElement {
         </View>
 
         {displaySubscriptions.map((subscription) => (
-          <SubscriptionItem key={subscription.id} subscription={subscription} />
+          <SubscriptionItem
+            key={subscription.id}
+            subscription={subscription}
+            onPress={() => setExpandedId(expandedId === subscription.id ? null : subscription.id)}
+            isExpanded={expandedId === subscription.id}
+          />
         ))}
 
         {!hasDisplaySubscriptions && (
