@@ -23,9 +23,11 @@ export const HitsList = connectHits(function HitsBase({ hits }: HitsBaseProps): 
   return (
     <FlatList
       data={hits}
-      keyExtractor={(item, index) => getHitKey(item, index)}
+      keyExtractor={getHitKey}
       renderItem={({ item }) => <HitItem hit={item} />}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerClassName="pb-32"
     />
   );
 });
