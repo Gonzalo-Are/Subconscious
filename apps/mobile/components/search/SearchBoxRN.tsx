@@ -1,7 +1,6 @@
-import { useTheme } from "@/components/Themed";
 import type React from "react";
 import { connectSearchBox } from "react-instantsearch-core";
-import { TextInput } from "react-native";
+import { TextInput, View } from "react-native";
 
 interface SearchBoxBaseProps {
   currentRefinement: string;
@@ -16,27 +15,20 @@ export const SearchBoxRN = connectSearchBox(function SearchBoxBase({
   autoFocus,
   inputRef,
 }: SearchBoxBaseProps): React.ReactElement {
-  const { colors } = useTheme();
   return (
-    <TextInput
-      ref={inputRef}
-      style={{
-        borderWidth: 1,
-        borderRadius: 8,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
-        marginBottom: 4,
-        borderColor: colors.border,
-        color: colors.text,
-      }}
-      placeholder="Search subscriptions"
-      placeholderTextColor={colors.textMuted}
-      value={currentRefinement}
-      onChangeText={refine}
-      autoCorrect={false}
-      autoCapitalize="none"
-      clearButtonMode="while-editing"
-      autoFocus={!!autoFocus}
-    />
+    <View className="bg-white rounded-2xl px-4 py-3 shadow-sm border border-neutral-100 mb-4">
+      <TextInput
+        ref={inputRef}
+        className="text-base text-neutral-900 p-0"
+        placeholder="Search subscriptions"
+        placeholderTextColor="#9ca3af"
+        value={currentRefinement}
+        onChangeText={refine}
+        autoCorrect={false}
+        autoCapitalize="none"
+        clearButtonMode="while-editing"
+        autoFocus={!!autoFocus}
+      />
+    </View>
   );
 });
