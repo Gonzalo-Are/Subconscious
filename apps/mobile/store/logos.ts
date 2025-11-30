@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 import { create } from "zustand";
-import { createJSONStorage, devtools, persist } from "zustand/middleware";
+import { type StateStorage, createJSONStorage, devtools, persist } from "zustand/middleware";
 
 type MerchantLogo = {
   slug: string;
@@ -17,6 +18,36 @@ type LogosState = {
 };
 
 const STORAGE_KEY = "logos:v1";
+const MAX_LOGOS_STORED = 100;
+
+// Use a safe web storage on web to avoid throwing QuotaExceededError.
+// We swallow write errors and simply skip persistence when quota is exceeded.
+const safeWebStorage =
+  typeof window !== "undefined"
+    ? {
+        getItem: (name: string) => {
+          try {
+            return window.localStorage.getItem(name);
+          } catch {
+            return null;
+          }
+        },
+        setItem: (name: string, value: string) => {
+          try {
+            window.localStorage.setItem(name, value);
+          } catch {
+            // ignore quota or access errors on web; state remains in-memory
+          }
+        },
+        removeItem: (name: string) => {
+          try {
+            window.localStorage.removeItem(name);
+          } catch {
+            // ignore
+          }
+        },
+      }
+    : undefined;
 
 export const useLogosStore = create<LogosState>()(
   devtools(
@@ -38,14 +69,32 @@ export const useLogosStore = create<LogosState>()(
             !prev;
           if (!changed && prev) return prev;
           const next: MerchantLogo = { ...proposed, updatedAt: new Date().toISOString() };
-          set((state) => ({ bySlug: { ...state.bySlug, [slug]: next } }));
+          set((state) => {
+            const nextBySlug: Record<string, MerchantLogo> = { ...state.bySlug, [slug]: next };
+            // remove least recently updated entries to cap total storage size
+            const entries = Object.values(nextBySlug);
+            if (entries.length > MAX_LOGOS_STORED) {
+              entries.sort((a, b) =>
+                a.updatedAt < b.updatedAt ? -1 : a.updatedAt > b.updatedAt ? 1 : 0,
+              );
+              const toKeep = entries.slice(entries.length - MAX_LOGOS_STORED);
+              const trimmed: Record<string, MerchantLogo> = {};
+              for (const item of toKeep) {
+                trimmed[item.slug] = item;
+              }
+              return { bySlug: trimmed };
+            }
+            return { bySlug: nextBySlug };
+          });
           return next;
         },
         clearAll: () => set({ bySlug: {} }),
       }),
       {
         name: STORAGE_KEY,
-        storage: createJSONStorage(() => AsyncStorage),
+        storage: createJSONStorage(() =>
+          Platform.OS === "web" && safeWebStorage ? (safeWebStorage as StateStorage) : AsyncStorage,
+        ),
         version: 1,
       },
     ),

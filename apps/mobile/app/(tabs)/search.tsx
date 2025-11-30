@@ -1,4 +1,3 @@
-import { Text, View, useTheme } from "@/components/Themed";
 import DeepSearchPanel from "@/components/deep-search/DeepSearchPanel";
 import NoResultsActions from "@/components/deep-search/NoResultsActions";
 import { HitsList } from "@/components/search/HitsList";
@@ -10,8 +9,7 @@ import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Configure, connectSearchBox, connectStateResults } from "react-instantsearch-core";
 import { InstantSearch } from "react-instantsearch-native";
-import { StyleSheet, TouchableOpacity } from "react-native";
-import type { TextInput } from "react-native";
+import { Text, type TextInput, TouchableOpacity, View } from "react-native";
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter";
 
 function shuffle<T>(array: T[]): T[] {
@@ -35,7 +33,6 @@ const PopularSearches = connectSearchBox(function PopularSearchesBase({
   refine: (value: string) => void;
   currentRefinement: string;
 }): React.ReactElement | null {
-  const { colors } = useTheme();
   const query = typeof currentRefinement === "string" ? currentRefinement.trim() : "";
   if (query.length > 0) {
     return null;
@@ -99,16 +96,18 @@ const PopularSearches = connectSearchBox(function PopularSearchesBase({
   return (
     <>
       {suggestions.length > 0 ? (
-        <View style={{ gap: 8 }}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Suggested searches</Text>
-          <View style={styles.suggestionGrid}>
+        <View className="gap-3 mb-4">
+          <Text className="text-sm font-medium text-neutral-500 opacity-90">
+            Suggested searches
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
             {suggestions.map((term) => (
               <TouchableOpacity
                 key={term}
                 onPress={() => refine(term)}
-                style={[styles.suggestionChip, { borderColor: colors.border }]}
+                className="border border-neutral-200 rounded-full py-2 px-3 bg-white"
               >
-                <Text>{term}</Text>
+                <Text className="text-neutral-700">{term}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -183,7 +182,6 @@ export default function SearchScreen(): React.ReactElement {
   function refreshResults(): void {
     // force InstantSearch to remount to fetch fresh results
     try {
-      // @ts-expect-error typesense adapter exposes clearCache
       searchClient.clearCache?.();
     } catch (err) {
       console.warn("Failed to clear Typesense cache", err);
@@ -192,9 +190,9 @@ export default function SearchScreen(): React.ReactElement {
   }
 
   return (
-    <View style={styles.container}>
+    <View className="flex-1 bg-neutral-50 px-4 pt-2">
       {missingConfig ? (
-        <Text style={{ opacity: 0.8 }}>
+        <Text className="opacity-80">
           Missing Typesense/API config. Set EXPO_PUBLIC_TYPESENSE_HOST,
           EXPO_PUBLIC_TYPESENSE_SEARCH_API_KEY and EXPO_PUBLIC_API_BASE_V1.
         </Text>
@@ -224,20 +222,3 @@ export default function SearchScreen(): React.ReactElement {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, gap: 12 },
-  header: { fontSize: 22, fontWeight: "600" },
-  sectionTitle: { fontSize: 14, fontWeight: "500", opacity: 0.9 },
-  suggestionGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  suggestionChip: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-});

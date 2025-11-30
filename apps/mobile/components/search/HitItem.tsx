@@ -1,4 +1,3 @@
-import { Text, View, useTheme } from "@/components/Themed";
 import { AppAccountSchema } from "@/components/jazz/schema";
 import { useAccount } from "@/components/jazz/useAccount";
 import AddSubscriptionModal from "@/components/search/AddSubscriptionModal";
@@ -7,10 +6,13 @@ import type { SubscriptionHit } from "@/types/search";
 import { generateId, nowIso, subscriptionSchema } from "@/types/subscription";
 import { useState } from "react";
 import type React from "react";
-import { Image, StyleSheet, TouchableOpacity } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 
-export function HitItem({ hit }: { hit: SubscriptionHit }): React.ReactElement {
-  const { colors } = useTheme();
+interface HitItemProps {
+  hit: SubscriptionHit;
+}
+
+export function HitItem({ hit }: HitItemProps): React.ReactElement {
   const { merchantName, logoBase64 } = useMerchantLogo(hit.merchant_slug);
   const [open, setOpen] = useState<boolean>(false);
   const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
@@ -18,9 +20,11 @@ export function HitItem({ hit }: { hit: SubscriptionHit }): React.ReactElement {
   const price = hit.billing.price;
   const interval = hit.billing.interval;
 
-  const onSelect = (): void => setOpen(true);
+  function handleSelect(): void {
+    setOpen(true);
+  }
 
-  const handleConfirm = (lastChargeDate: string): void => {
+  function handleConfirm(lastChargeDate: string): void {
     const amountCents = Math.round(price * 100);
     const occ = interval ?? "monthly";
 
@@ -43,7 +47,7 @@ export function HitItem({ hit }: { hit: SubscriptionHit }): React.ReactElement {
     }
 
     setOpen(false);
-  };
+  }
 
   const intervalText = interval ?? "monthly";
   const detailText = `${merchantName ?? "————"} • $${price.toFixed(2)} / ${intervalText}`;
@@ -54,15 +58,18 @@ export function HitItem({ hit }: { hit: SubscriptionHit }): React.ReactElement {
 
   return (
     <>
-      <TouchableOpacity onPress={onSelect} style={[styles.hitRow, { borderColor: colors.border }]}>
+      <TouchableOpacity
+        onPress={handleSelect}
+        className="flex-row items-center gap-3 py-4 border-b border-neutral-100"
+      >
         {source ? (
-          <Image source={source} style={styles.logo} />
+          <Image source={source} className="w-10 h-10 rounded-sm" />
         ) : (
-          <View style={[styles.logo, { backgroundColor: colors.surface }]} />
+          <View className="w-10 h-10 rounded-xl bg-neutral-100 items-center justify-center" />
         )}
-        <View style={styles.hitTextWrap}>
-          <Text style={styles.hitTitle}>{hit.name}</Text>
-          <Text style={[styles.hitSubtitle, { color: colors.textMuted }]}>{detailText}</Text>
+        <View className="flex-1">
+          <Text className="text-base font-medium text-neutral-900">{hit.name}</Text>
+          <Text className="text-xs text-neutral-500 mt-0.5">{detailText}</Text>
         </View>
       </TouchableOpacity>
 
@@ -77,17 +84,3 @@ export function HitItem({ hit }: { hit: SubscriptionHit }): React.ReactElement {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  hitRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-  },
-  logo: { width: 32, height: 32, borderRadius: 6 },
-  hitTextWrap: { flex: 1 },
-  hitTitle: { fontSize: 16, fontWeight: "500" },
-  hitSubtitle: { fontSize: 12 },
-});
