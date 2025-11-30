@@ -3,11 +3,12 @@
  * https://docs.expo.io/guides/color-schemes/
  */
 
+import type React from "react";
 import { Text as DefaultText, View as DefaultView } from "react-native";
 
 import Colors from "@/constants/Colors";
 import { tokens } from "@/constants/theme";
-import { useColorScheme } from "./useColorScheme";
+import { useColorScheme } from "@/hooks/useColorScheme";
 
 type ThemeProps = {
   lightColor?: string;
@@ -15,13 +16,14 @@ type ThemeProps = {
 };
 
 export type TextProps = ThemeProps & DefaultText["props"];
-export type ViewProps = ThemeProps & DefaultView["props"];
+type ViewProps = ThemeProps & DefaultView["props"];
 
-export function useThemeColor(
+function useThemeColor(
   props: { light?: string; dark?: string },
   colorName: keyof typeof Colors.light & keyof typeof Colors.dark,
-) {
-  const theme = useColorScheme() ?? "light";
+): string {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === "dark" ? "dark" : "light";
   const colorFromProps = props[theme];
 
   if (colorFromProps) {
@@ -31,20 +33,25 @@ export function useThemeColor(
   return Colors[theme][colorName];
 }
 
-export function useTheme() {
-  const scheme = useColorScheme() ?? "light";
+export function useTheme(): {
+  scheme: "light" | "dark";
+  colors: typeof Colors.light;
+  tokens: typeof tokens;
+} {
+  const colorScheme = useColorScheme();
+  const scheme = colorScheme === "dark" ? "dark" : "light";
   const colors = Colors[scheme];
   return { scheme, colors, tokens };
 }
 
-export function Text(props: TextProps) {
+export function Text(props: TextProps): React.ReactElement {
   const { style, lightColor, darkColor, ...otherProps } = props;
   const color = useThemeColor({ light: lightColor, dark: darkColor }, "text");
 
   return <DefaultText style={[{ color }, style]} {...otherProps} />;
 }
 
-export function View(props: ViewProps) {
+export function View(props: ViewProps): React.ReactElement {
   const { style, lightColor, darkColor, ...otherProps } = props;
   const backgroundColor = useThemeColor({ light: lightColor, dark: darkColor }, "background");
 

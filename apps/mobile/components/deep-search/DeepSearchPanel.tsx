@@ -1,18 +1,21 @@
 import { Text, View, useTheme } from "@/components/Themed";
 import type { DeepSearchState } from "@/lib/deep-search";
+import type React from "react";
 import { StyleSheet, TouchableOpacity } from "react-native";
+
+interface DeepSearchPanelProps {
+  state: DeepSearchState;
+  onRetry: () => void;
+  onRefresh: () => void;
+  onDismiss: () => void;
+}
 
 export default function DeepSearchPanel({
   state,
   onRetry,
   onRefresh,
   onDismiss,
-}: {
-  state: DeepSearchState;
-  onRetry: () => void;
-  onRefresh: () => void;
-  onDismiss: () => void;
-}) {
+}: DeepSearchPanelProps): React.ReactElement {
   const { colors } = useTheme();
   const rawQuery =
     state.status === "running" || state.status === "succeeded" || state.status === "failed"
@@ -20,7 +23,9 @@ export default function DeepSearchPanel({
       : "";
   const displayQuery = rawQuery.length > 60 ? `${rawQuery.slice(0, 59)}…` : rawQuery;
   return (
-    <View style={[styles.deepPanel, { borderColor: colors.border, backgroundColor: colors.card }]}>
+    <View
+      style={[styles.deepPanel, { borderColor: colors.border, backgroundColor: colors.surface }]}
+    >
       {state.status === "running" ? (
         <>
           <Text style={[styles.panelTitle, { color: colors.text }]}>Deep search in progress</Text>

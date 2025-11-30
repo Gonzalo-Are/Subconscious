@@ -1,29 +1,17 @@
 import { useTheme } from "@/components/Themed";
-import { AppAccountSchema } from "@/components/jazz/schema";
-import { useAccount } from "@/components/jazz/useAccount";
+import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { formatAmountCents } from "@/lib/money";
-import { subscriptionSchema } from "@/types/subscription";
-import React, { useMemo } from "react";
+import { type UpcomingBill, getUpcomingBills } from "@/lib/subscriptions";
+import type React from "react";
+import { useMemo } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
-interface Subscription {
-  id: string;
-  name: string;
-  amountCents: number;
-  occurrence: string;
-  firstChargeDate: string;
-}
-
-export default function UpcomingSubscriptions() {
+export default function UpcomingSubscriptions(): React.ReactElement {
   const { colors } = useTheme();
-  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
-  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
-  const subscriptions: Subscription[] = parsed.success ? parsed.data : [];
+  const { subscriptions } = useSubscriptions();
+
   const upcoming = useMemo(() => {
-    const sorted = [...subscriptions].sort((a, b) => {
-      return new Date(a.firstChargeDate).getTime() - new Date(b.firstChargeDate).getTime();
-    });
-    return sorted.slice(0, 5);
+    return getUpcomingBills(subscriptions);
   }, [subscriptions]);
 
   if (upcoming.length === 0) {
@@ -36,12 +24,12 @@ export default function UpcomingSubscriptions() {
     );
   }
 
-  const renderItem = ({ item }: { item: Subscription }) => (
+  const renderItem = ({ item }: { item: UpcomingBill }): React.ReactElement => (
     <View style={[styles.item, { borderColor: colors.border }]}>
       <View>
         <Text style={[styles.name, { color: colors.text }]}>{item.name}</Text>
         <Text style={[styles.date, { color: colors.textMuted }]}>
-          Next: {new Date(item.firstChargeDate).toLocaleDateString()}
+          Next: {item.nextChargeDate.toLocaleDateString()}
         </Text>
       </View>
       <Text style={[styles.amount, { color: colors.text }]}>

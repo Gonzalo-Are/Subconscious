@@ -1,29 +1,26 @@
+import type React from "react";
 import { FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 
 import { Text, View, useTheme } from "@/components/Themed";
-import { AppAccountSchema } from "@/components/jazz/schema";
-import { useAccount } from "@/components/jazz/useAccount";
 import { useMerchantLogo } from "@/hooks/useMerchantLogo";
+import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { formatAmountCents } from "@/lib/money";
-import { type Subscription, subscriptionSchema } from "@/types/subscription";
 
-export default function SubscriptionsScreen() {
+export default function SubscriptionsScreen(): React.ReactElement {
   const { colors } = useTheme();
-  const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
-  const parsed = subscriptionSchema.array().safeParse(me.$isLoaded ? me.root.subscriptions : []);
-  const items: Subscription[] = parsed.success ? parsed.data : [];
+  const { subscriptions, isLoaded, account } = useSubscriptions();
 
-  const removeById = (id: string) => {
-    if (!me.$isLoaded) return;
-    const next = items.filter((s) => s.id !== id);
-    me.root.$jazz.set("subscriptions", next);
-  };
+  function removeById(id: string): void {
+    if (!isLoaded) return;
+    const next = subscriptions.filter((s) => s.id !== id);
+    account.root.$jazz.set("subscriptions", next);
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Subscriptions</Text>
       <FlatList
-        data={items}
+        data={subscriptions}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ gap: 8 }}
         renderItem={({ item }) => (
@@ -34,10 +31,7 @@ export default function SubscriptionsScreen() {
   );
 }
 
-function SubscriptionRow({
-  item,
-  onRemove,
-}: {
+interface SubscriptionRowProps {
   item: {
     id: string;
     name: string;
@@ -47,7 +41,9 @@ function SubscriptionRow({
     merchantName?: string;
   };
   onRemove: () => void;
-}) {
+}
+
+function SubscriptionRow({ item, onRemove }: SubscriptionRowProps): React.ReactElement {
   const { colors } = useTheme();
   const { merchantName: fetchedName, logoBase64 } = useMerchantLogo(item.merchantSlug ?? "");
 
@@ -65,7 +61,7 @@ function SubscriptionRow({
       )}
       <View style={{ flex: 1 }}>
         <Text style={styles.name}>{item.merchantName ?? fetchedName ?? item.name}</Text>
-        <Text style={[styles.amount, { color: colors.textMuted }]}>
+        <Text style={{ color: colors.textMuted }}>
           {item.merchantName ? `${item.name} · ` : ""}
           {formatAmountCents(item.amountCents)} · {item.occurrence}
         </Text>
@@ -93,7 +89,6 @@ const styles = StyleSheet.create({
   },
   logo: { width: 32, height: 32, borderRadius: 6 },
   name: { fontSize: 16, fontWeight: "500" },
-  amount: {},
   action: {
     paddingVertical: 8,
     paddingHorizontal: 12,

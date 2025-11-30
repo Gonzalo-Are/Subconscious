@@ -1,5 +1,6 @@
 import { Text, View, useTheme } from "@/components/Themed";
 import { useEffect, useState } from "react";
+import type React from "react";
 import { connectStateResults } from "react-instantsearch-core";
 import { StyleSheet, TouchableOpacity } from "react-native";
 
@@ -24,11 +25,11 @@ function NoResultsActionsBase({
   onDeepSearch,
   isRunning,
   hidden,
-}: ConnectedProps) {
+}: ConnectedProps): React.ReactElement | null {
   const { colors } = useTheme();
   const query = typeof searchState?.query === "string" ? searchState.query.trim() : "";
   const nbHits = typeof searchResults?.nbHits === "number" ? searchResults.nbHits : 0;
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState<boolean>(false);
 
   const shouldShow = query.length > 0 && !isRunning && !hidden;
 
@@ -48,7 +49,7 @@ function NoResultsActionsBase({
   const displayQuery = query.length > 20 ? `${query.slice(0, 19)}…` : query;
 
   return (
-    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.card }]}>
+    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
       <Text style={[styles.title, { color: colors.text }]}>
         {hasResults ? "Want broader results?" : "No results"}
       </Text>

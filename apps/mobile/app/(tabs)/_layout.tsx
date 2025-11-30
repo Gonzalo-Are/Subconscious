@@ -1,25 +1,24 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Link, Tabs, useRouter } from "expo-router";
-import * as SecureStore from "expo-secure-store";
+import { Tabs } from "expo-router";
 import type React from "react";
-import { Platform, Pressable, View } from "react-native";
+import { View } from "react-native";
 
-import { useClientOnlyValue } from "@/components/useClientOnlyValue";
-import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
-import { useAuth } from "@clerk/clerk-expo";
+import { useClientOnlyValue } from "@/hooks/useClientOnlyValue";
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { SignOutButton } from "../(auth)/SignOutButton";
 
 // Tab Bar icon component
-function TabBarIcon(props: {
+interface TabBarIconProps {
   name: React.ComponentProps<typeof FontAwesome>["name"];
   color: string;
-}) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
 }
 
-export default function TabLayout() {
+function TabBarIcon({ name, color }: TabBarIconProps): React.ReactElement {
+  return <FontAwesome size={28} style={{ marginBottom: -3 }} name={name} color={color} />;
+}
+
+export default function TabLayout(): React.ReactElement {
   const colorScheme = useColorScheme();
   const scheme = (colorScheme ?? "light") as "light" | "dark";
 
@@ -61,14 +60,6 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="overview"
-        options={{
-          title: "Overview",
-          tabBarIcon: ({ color }) => <TabBarIcon name="pie-chart" color={color} />,
-        }}
-      />
-
-      <Tabs.Screen
         name="subscriptions"
         options={{
           title: "Subscriptions",
@@ -77,10 +68,18 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="dashbord"
+        name="budget"
         options={{
-          title: "Dashboard",
-          tabBarIcon: ({ color }) => <TabBarIcon name="bar-chart" color={color} />,
+          title: "Budget",
+          tabBarIcon: ({ color }) => <TabBarIcon name="dollar" color={color} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="trends"
+        options={{
+          title: "Trends",
+          tabBarIcon: ({ color }) => <TabBarIcon name="line-chart" color={color} />,
         }}
       />
 

@@ -6,6 +6,7 @@ import { SearchBoxRN } from "@/components/search/SearchBoxRN";
 import { TYPESENSE_HOST, TYPESENSE_SEARCH_API_KEY, missingConfig } from "@/constants/env";
 import { useDeepSearch } from "@/lib/deep-search";
 import { useIsFocused } from "@react-navigation/native";
+import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Configure, connectSearchBox, connectStateResults } from "react-instantsearch-core";
 import { InstantSearch } from "react-instantsearch-native";
@@ -33,7 +34,7 @@ const PopularSearches = connectSearchBox(function PopularSearchesBase({
 }: {
   refine: (value: string) => void;
   currentRefinement: string;
-}) {
+}): React.ReactElement | null {
   const { colors } = useTheme();
   const query = typeof currentRefinement === "string" ? currentRefinement.trim() : "";
   if (query.length > 0) {
@@ -85,7 +86,9 @@ const PopularSearches = connectSearchBox(function PopularSearchesBase({
 
         const picked = shuffle(sanitizedUnique).slice(0, 6);
         if (!cancelled) setSuggestions(picked);
-      } catch {}
+      } catch (error) {
+        console.warn("Failed to load popular searches", error);
+      }
     }
     load();
     return () => {
@@ -115,7 +118,7 @@ const PopularSearches = connectSearchBox(function PopularSearchesBase({
   );
 });
 
-export default function SearchScreen() {
+export default function SearchScreen(): React.ReactElement {
   const typesenseAdapter = useMemo(() => {
     return new TypesenseInstantSearchAdapter({
       server: {
@@ -149,7 +152,7 @@ export default function SearchScreen() {
     searchState,
   }: {
     searchState: SearchState;
-  }) {
+  }): React.ReactElement | null {
     const query = typeof searchState?.query === "string" ? searchState.query.trim() : "";
     if (query.length === 0) return null;
     return <HitsList />;
@@ -160,7 +163,7 @@ export default function SearchScreen() {
       searchState,
     }: {
       searchState: SearchState;
-    }) {
+    }): React.ReactElement | null {
       const lastQueryRef = useRef<string | undefined>(undefined);
       useEffect(() => {
         const query = typeof searchState?.query === "string" ? searchState.query.trim() : "";
@@ -177,12 +180,14 @@ export default function SearchScreen() {
     },
   );
 
-  function refreshResults() {
+  function refreshResults(): void {
     // force InstantSearch to remount to fetch fresh results
     try {
       // @ts-expect-error typesense adapter exposes clearCache
       searchClient.clearCache?.();
-    } catch {}
+    } catch (err) {
+      console.warn("Failed to clear Typesense cache", err);
+    }
     setInstantKey((k) => k + 1);
   }
 

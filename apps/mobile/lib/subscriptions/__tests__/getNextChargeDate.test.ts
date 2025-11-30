@@ -1,4 +1,4 @@
-import { getNextChargeDate } from "../utils/getNextChargeDate";
+import { getNextChargeDate } from "../getNextChargeDate";
 
 describe("getNextChargeDate", () => {
   const mockToday = new Date("2025-01-01T00:00:00Z");

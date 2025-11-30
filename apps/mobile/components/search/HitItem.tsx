@@ -3,29 +3,24 @@ import { AppAccountSchema } from "@/components/jazz/schema";
 import { useAccount } from "@/components/jazz/useAccount";
 import AddSubscriptionModal from "@/components/search/AddSubscriptionModal";
 import { useMerchantLogo } from "@/hooks/useMerchantLogo";
+import type { SubscriptionHit } from "@/types/search";
 import { generateId, nowIso, subscriptionSchema } from "@/types/subscription";
 import { useState } from "react";
+import type React from "react";
 import { Image, StyleSheet, TouchableOpacity } from "react-native";
 
-export type SubscriptionHit = {
-  name: string;
-  merchant_slug: string;
-  billing: { price: number; interval: "monthly" | "yearly" };
-  [key: string]: unknown;
-};
-
-export function HitItem({ hit }: { hit: SubscriptionHit }) {
+export function HitItem({ hit }: { hit: SubscriptionHit }): React.ReactElement {
   const { colors } = useTheme();
   const { merchantName, logoBase64 } = useMerchantLogo(hit.merchant_slug);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean>(false);
   const me = useAccount(AppAccountSchema, { resolve: { root: { subscriptions: true } } });
 
   const price = hit.billing.price;
   const interval = hit.billing.interval;
 
-  const onSelect = () => setOpen(true);
+  const onSelect = (): void => setOpen(true);
 
-  const handleConfirm = (lastChargeDate: string) => {
+  const handleConfirm = (lastChargeDate: string): void => {
     const amountCents = Math.round(price * 100);
     const occ = interval ?? "monthly";
 
@@ -50,7 +45,8 @@ export function HitItem({ hit }: { hit: SubscriptionHit }) {
     setOpen(false);
   };
 
-  const detailText = `${merchantName ?? "————"} • $${price.toFixed(2)} / ${interval}`;
+  const intervalText = interval ?? "monthly";
+  const detailText = `${merchantName ?? "————"} • $${price.toFixed(2)} / ${intervalText}`;
 
   const source = logoBase64
     ? ({ uri: `data:image/webp;base64,${logoBase64}` } as const)

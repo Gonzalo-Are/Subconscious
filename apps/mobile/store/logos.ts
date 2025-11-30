@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, devtools, persist } from "zustand/middleware";
 
-export type MerchantLogo = {
+type MerchantLogo = {
   slug: string;
   name?: string;
   logoUri?: string;

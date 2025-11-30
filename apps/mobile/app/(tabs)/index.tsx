@@ -1,28 +1,16 @@
-import { Text, View, useTheme } from "@/components/Themed";
+import { Text, View } from "@/components/Themed";
 import UpcomingSubscriptions from "@/components/UpcomingSubscriptions"; // ✅ Added
 import { HitsList } from "@/components/search/HitsList";
 import { SearchBoxRN } from "@/components/search/SearchBoxRN";
-import {
-  API_BASE_V1,
-  JAZZ_API_KEY,
-  TYPESENSE_HOST,
-  TYPESENSE_SEARCH_API_KEY,
-  missingConfig,
-} from "@/constants/env";
+import { TYPESENSE_HOST, TYPESENSE_SEARCH_API_KEY, missingConfig } from "@/constants/env";
+import type React from "react";
 import { useMemo } from "react";
 import { Configure, connectStateResults } from "react-instantsearch-core";
 import { InstantSearch } from "react-instantsearch-native";
 import { StyleSheet } from "react-native";
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter";
 
-console.log({
-  TYPESENSE_HOST,
-  TYPESENSE_SEARCH_API_KEY: !!TYPESENSE_SEARCH_API_KEY,
-  API_BASE_V1,
-  JAZZ_API_KEY: !!JAZZ_API_KEY,
-});
-
-export default function HomeScreen() {
+export default function HomeScreen(): React.ReactElement {
   const typesenseAdapter = useMemo(() => {
     return new TypesenseInstantSearchAdapter({
       server: {
@@ -39,7 +27,7 @@ export default function HomeScreen() {
   type SearchState = { query?: string } | undefined;
   const ConditionalHits = connectStateResults(function ConditionalHitsBase({
     searchState,
-  }: { searchState: SearchState }) {
+  }: { searchState: SearchState }): React.ReactElement | null {
     const query = typeof searchState?.query === "string" ? searchState.query.trim() : "";
     if (query.length === 0) {
       return (
@@ -75,22 +63,4 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, gap: 12 },
   header: { fontSize: 22, fontWeight: "600" },
-  hitRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-  },
-  searchInput: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 4,
-  },
-  logo: { width: 32, height: 32, borderRadius: 6 },
-  hitTextWrap: { flex: 1 },
-  hitTitle: { fontSize: 16, fontWeight: "500" },
-  hitSubtitle: { fontSize: 12 },
 });

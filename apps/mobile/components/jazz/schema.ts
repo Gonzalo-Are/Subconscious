@@ -18,7 +18,7 @@ export const AppAccountSchema = co
     root: AppRootSchema,
     profile: AppProfileSchema,
   })
-  .withMigration(async (account) => {
+  .withMigration(async (account): Promise<void> => {
     console.log("[Jazz] Running migration for account:", account);
 
     const hasRoot = account.$jazz.has("root");
