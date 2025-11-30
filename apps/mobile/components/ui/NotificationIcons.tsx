@@ -1,26 +1,7 @@
 import { Text, View } from "@/components/Themed";
-import { Bell, Cog } from "lucide-react-native";
+import { Bell } from "lucide-react-native";
 import type React from "react";
 import { StyleSheet } from "react-native";
-
-interface BellSettingsIconProps {
-  color?: string;
-  size?: number;
-}
-
-export function BellSettingsIcon({
-  color = "#000",
-  size = 24,
-}: BellSettingsIconProps): React.ReactElement {
-  return (
-    <View style={{ width: size, height: size }}>
-      <Bell size={size} color={color} />
-      <View style={styles.cogOverlay}>
-        <Cog size={size * 0.65} color={color} />
-      </View>
-    </View>
-  );
-}
 
 interface AlertsIconProps {
   count: number;
@@ -42,11 +23,6 @@ export function AlertsIcon({ count, color, size = 24 }: AlertsIconProps): React.
 }
 
 const styles = StyleSheet.create({
-  cogOverlay: {
-    position: "absolute",
-    right: -2,
-    bottom: -1,
-  },
   badge: {
     position: "absolute",
     top: -4,
