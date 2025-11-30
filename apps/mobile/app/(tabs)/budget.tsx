@@ -9,11 +9,10 @@ import {
   TouchableOpacity,
 } from "react-native";
 
-import NotificationSettings from "@/components/NotificationSettings";
 import { Text, View, useTheme } from "@/components/Themed";
 import { AppAccountSchema } from "@/components/jazz/schema";
 import { useAccount } from "@/components/jazz/useAccount";
-import { AlertsIcon, BellSettingsIcon } from "@/components/ui/NotificationIcons";
+import { AlertsIcon } from "@/components/ui/NotificationIcons";
 import { getUpcomingBills } from "@/lib/subscriptions";
 import { type Subscription, subscriptionSchema } from "@/types/subscription";
 import { useEffect, useMemo, useState } from "react";
@@ -67,7 +66,6 @@ export default function BudgetScreen(): React.ReactElement {
     : DEFAULT_DAYS_BEFORE;
 
   // modal states
-  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [alertsOpen, setAlertsOpen] = useState<boolean>(false);
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
 
@@ -107,9 +105,6 @@ export default function BudgetScreen(): React.ReactElement {
         <Text style={styles.header}>💰 Budget</Text>
         <TouchableOpacity onPress={() => setAlertsOpen(true)}>
           <AlertsIcon count={alerts.length} color={colors.text} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => setSettingsOpen(true)}>
-          <BellSettingsIcon size={24} color={colors.text} />
         </TouchableOpacity>
       </RNView>
 
@@ -175,27 +170,6 @@ export default function BudgetScreen(): React.ReactElement {
           <Text style={{ color: colors.textMuted }}>No upcoming bills</Text>
         )}
       </View>
-
-      {/* notification settings modal */}
-      <Modal
-        visible={settingsOpen}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setSettingsOpen(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
-            <Text style={styles.modalTitle}>Notification Settings</Text>
-            <NotificationSettings />
-            <TouchableOpacity
-              onPress={() => setSettingsOpen(false)}
-              style={[styles.modalButton, { backgroundColor: colors.primary }]}
-            >
-              <Text style={styles.modalButtonText}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
 
       {/* alerts modal */}
       <Modal
