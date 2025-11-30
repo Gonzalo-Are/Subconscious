@@ -182,7 +182,6 @@ export default function SearchScreen(): React.ReactElement {
   function refreshResults(): void {
     // force InstantSearch to remount to fetch fresh results
     try {
-      // @ts-expect-error typesense adapter exposes clearCache
       searchClient.clearCache?.();
     } catch (err) {
       console.warn("Failed to clear Typesense cache", err);
