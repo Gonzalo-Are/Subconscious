@@ -74,13 +74,11 @@ export function useDeepSearch(): DeepSearchApi {
   }, []);
 
   const retry = useCallback((): void => {
-    setState((currentState: DeepSearchState): DeepSearchState => {
-      if (currentState.status === "failed" || currentState.status === "succeeded") {
-        void start(currentState.query);
-      }
-      return currentState;
-    });
-  }, [start]);
+    // re-run using the most recent query when in a terminal state
+    if (state.status === "failed" || state.status === "succeeded") {
+      void start(state.query);
+    }
+  }, [state, start]);
 
   const dismiss = useCallback((): void => setState({ status: "idle" }), []);
 
