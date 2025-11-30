@@ -63,7 +63,7 @@ export function HitItem({ hit }: HitItemProps): React.ReactElement {
         className="flex-row items-center gap-3 py-4 border-b border-neutral-100"
       >
         {source ? (
-          <Image source={source} className="w-10 h-10 rounded-xl" />
+          <Image source={source} className="w-10 h-10 rounded-sm" />
         ) : (
           <View className="w-10 h-10 rounded-xl bg-neutral-100 items-center justify-center" />
         )}
