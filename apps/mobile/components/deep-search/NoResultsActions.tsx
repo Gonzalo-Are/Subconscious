@@ -1,8 +1,7 @@
-import { Text, View, useTheme } from "@/components/Themed";
 import { useEffect, useState } from "react";
 import type React from "react";
 import { connectStateResults } from "react-instantsearch-core";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 
 type SearchState = { query?: string } | undefined;
 
@@ -26,7 +25,6 @@ function NoResultsActionsBase({
   isRunning,
   hidden,
 }: ConnectedProps): React.ReactElement | null {
-  const { colors } = useTheme();
   const query = typeof searchState?.query === "string" ? searchState.query.trim() : "";
   const nbHits = typeof searchResults?.nbHits === "number" ? searchResults.nbHits : 0;
   const [visible, setVisible] = useState<boolean>(false);
@@ -49,11 +47,11 @@ function NoResultsActionsBase({
   const displayQuery = query.length > 20 ? `${query.slice(0, 19)}…` : query;
 
   return (
-    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-      <Text style={[styles.title, { color: colors.text }]}>
+    <View className="bg-white rounded-3xl p-6 mt-4 shadow-sm border border-neutral-100 gap-3">
+      <Text className="text-lg font-bold text-neutral-900">
         {hasResults ? "Want broader results?" : "No results"}
       </Text>
-      <Text style={{ opacity: 0.9, marginBottom: 12, color: colors.text }}>
+      <Text className="text-neutral-500 mb-2 leading-5">
         {hasResults
           ? "Try a deep search to discover more matches, alternate names, or unindexed merchants."
           : "Didn't find what you were looking for? Try a deep search. We'll look beyond indexed results."}
@@ -61,10 +59,10 @@ function NoResultsActionsBase({
       <TouchableOpacity
         disabled={disabled}
         onPress={() => onDeepSearch(query)}
-        style={[styles.button, { backgroundColor: disabled ? colors.border : colors.tint }]}
+        className={`rounded-full py-3 px-5 self-start ${disabled ? "bg-neutral-200" : "bg-primary-600"}`}
       >
         <Text
-          style={{ color: "#fff", fontWeight: "600", maxWidth: "100%" }}
+          className={`font-semibold max-w-full ${disabled ? "text-neutral-500" : "text-white"}`}
           numberOfLines={1}
           ellipsizeMode="tail"
         >
@@ -74,23 +72,6 @@ function NoResultsActionsBase({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    marginTop: 8,
-    gap: 8,
-  },
-  title: { fontSize: 16, fontWeight: "600" },
-  button: {
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    alignSelf: "flex-start",
-  },
-});
 
 const NoResultsActions = connectStateResults(NoResultsActionsBase);
 export default NoResultsActions;
