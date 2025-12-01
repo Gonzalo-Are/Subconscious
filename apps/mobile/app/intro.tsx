@@ -8,6 +8,7 @@ import {
   FlatList,
   Image,
   type ImageSourcePropType,
+  Platform,
   StatusBar,
   Text,
   View,
@@ -24,15 +25,21 @@ interface Slide {
 const SLIDES: Slide[] = [
   {
     id: "1",
-    image: require("../assets/images/splash/splash-screen-slide-1.png"),
+    image: (Platform.OS === "web"
+      ? require("../assets/images/splash/splash-screen-slide-1.webp")
+      : require("../assets/images/splash/splash-screen-slide-1.png")) as ImageSourcePropType,
   },
   {
     id: "2",
-    image: require("../assets/images/splash/splash-screen-slide-2.png"),
+    image: (Platform.OS === "web"
+      ? require("../assets/images/splash/splash-screen-slide-2.webp")
+      : require("../assets/images/splash/splash-screen-slide-2.png")) as ImageSourcePropType,
   },
   {
     id: "3",
-    image: require("../assets/images/splash/splash-screen-slide-3.png"),
+    image: (Platform.OS === "web"
+      ? require("../assets/images/splash/splash-screen-slide-3.webp")
+      : require("../assets/images/splash/splash-screen-slide-3.png")) as ImageSourcePropType,
   },
 ];
 
@@ -40,7 +47,7 @@ export default function IntroScreen() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleFinish = async (route: "/sign-in" | "/sign-up") => {
+  const handleFinish = async (route: "/(auth)/sign-in" | "/(auth)/sign-up") => {
     setIsLoading(true);
     try {
       await AsyncStorage.setItem("hasLaunched", "true");
@@ -96,7 +103,7 @@ export default function IntroScreen() {
 
             <View className="flex-row gap-4 w-full max-w-md mx-auto">
               <View className="flex-1">
-                <AuthButton onPress={() => handleFinish("/sign-in")} isLoading={isLoading}>
+                <AuthButton onPress={() => handleFinish("/(auth)/sign-in")} isLoading={isLoading}>
                   Sign in
                 </AuthButton>
               </View>
@@ -104,7 +111,7 @@ export default function IntroScreen() {
               <View className="flex-1">
                 <AuthButton
                   variant="secondary"
-                  onPress={() => handleFinish("/sign-up")}
+                  onPress={() => handleFinish("/(auth)/sign-up")}
                   isLoading={isLoading}
                   className="bg-white border-white shadow-sm"
                 >
