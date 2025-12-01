@@ -43,6 +43,7 @@ jest.mock("expo-router", () => {
 });
 
 import { useAuth } from "@clerk/clerk-expo";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import RootLayout from "../_layout";
 
 describe("AuthGate in _layout.tsx", () => {
@@ -61,7 +62,19 @@ describe("AuthGate in _layout.tsx", () => {
     });
   });
 
-  it("redirects to /(auth)/sign-in when not signed in and not in (auth)", async () => {
+  it("redirects to /intro when not signed in and first launch", async () => {
+    (useAuth as jest.Mock).mockReturnValue({ isSignedIn: false, isLoaded: true });
+    mockSegments.mockReturnValue(["(tabs)"]);
+
+    render(<RootLayout />);
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith("/intro");
+    });
+  });
+
+  it("redirects to /(auth)/sign-in when not signed in and has launched", async () => {
+    await AsyncStorage.setItem("hasLaunched", "true");
     (useAuth as jest.Mock).mockReturnValue({ isSignedIn: false, isLoaded: true });
     mockSegments.mockReturnValue(["(tabs)"]);
 

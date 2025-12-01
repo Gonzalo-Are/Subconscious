@@ -1,9 +1,12 @@
-import { Text, TouchableOpacity, type TouchableOpacityProps } from "react-native";
+import { Text, TouchableOpacity } from "react-native";
 
-interface AuthButtonProps extends TouchableOpacityProps {
+interface AuthButtonProps {
   children: string;
   variant?: "primary" | "secondary";
   isLoading?: boolean;
+  onPress?: () => void;
+  disabled?: boolean;
+  className?: string;
 }
 
 export function AuthButton({
@@ -12,7 +15,7 @@ export function AuthButton({
   isLoading,
   className,
   disabled,
-  ...props
+  onPress,
 }: AuthButtonProps) {
   const baseStyles = "rounded-xl p-4 items-center justify-center";
   const variantStyles =
@@ -24,9 +27,9 @@ export function AuthButton({
     <TouchableOpacity
       className={`${baseStyles} ${variantStyles} ${
         disabled || isLoading ? "opacity-50" : ""
-      } ${className}`}
+      } ${className ?? ""}`}
       disabled={disabled || isLoading}
-      {...props}
+      onPress={onPress}
     >
       <Text className={textStyles}>{isLoading ? "Loading..." : children}</Text>
     </TouchableOpacity>
