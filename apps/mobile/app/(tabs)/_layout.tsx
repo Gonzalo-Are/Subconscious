@@ -3,6 +3,7 @@ import { Tabs } from "expo-router";
 import type React from "react";
 import { View } from "react-native";
 
+import { TabBar } from "@/components/TabBar";
 import Colors from "@/constants/Colors";
 import { useClientOnlyValue } from "@/hooks/useClientOnlyValue";
 import { useColorScheme } from "@/hooks/useColorScheme";
@@ -24,13 +25,8 @@ export default function TabLayout(): React.ReactElement {
 
   return (
     <Tabs
+      tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: Colors[scheme].tint,
-        tabBarInactiveTintColor: Colors[scheme].tabIconDefault,
-        tabBarStyle: {
-          backgroundColor: Colors[scheme].surface,
-          borderTopColor: Colors[scheme].border,
-        },
         headerStyle: {
           backgroundColor: Colors[scheme].surface,
         },
