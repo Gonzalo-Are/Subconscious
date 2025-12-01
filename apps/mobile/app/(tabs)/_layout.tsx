@@ -2,6 +2,7 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Tabs } from "expo-router";
 import type React from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TabBar } from "@/components/TabBar";
 import Colors from "@/constants/Colors";
@@ -22,10 +23,15 @@ function TabBarIcon({ name, color }: TabBarIconProps): React.ReactElement {
 export default function TabLayout(): React.ReactElement {
   const colorScheme = useColorScheme();
   const scheme = (colorScheme ?? "light") as "light" | "dark";
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
+      sceneContainerStyle={{
+        // Ensure content isn't hidden behind the custom TabBar (minHeight 60) + bottom inset
+        paddingBottom: insets.bottom + 60,
+      }}
       screenOptions={{
         headerStyle: {
           backgroundColor: Colors[scheme].surface,
