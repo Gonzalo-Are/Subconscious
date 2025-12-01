@@ -29,7 +29,7 @@ export const AppAccountSchema = co
       account.$jazz.set("root", {
         subscriptions: [],
         budgetCents: 0,
-        notificationSettings: { enabled: false, daysBefore: 3 },
+        notificationSettings: { enabled: false, daysBefore: 7 },
       });
     } else {
       console.log("[Jazz] Ensuring root has required fields");
@@ -43,7 +43,7 @@ export const AppAccountSchema = co
         root.$jazz.set("budgetCents", 0);
       }
       if (!root.$jazz.has("notificationSettings")) {
-        root.$jazz.set("notificationSettings", { enabled: false, daysBefore: 3 });
+        root.$jazz.set("notificationSettings", { enabled: false, daysBefore: 7 });
       }
     }
   });
