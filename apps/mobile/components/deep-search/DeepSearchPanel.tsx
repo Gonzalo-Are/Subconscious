@@ -24,7 +24,7 @@ export default function DeepSearchPanel({
   if (state.status === "idle") return null;
 
   return (
-    <View className="absolute bottom-8 left-4 right-4 bg-white rounded-3xl p-5 shadow-xl border border-neutral-100">
+    <View className="absolute bottom-4 left-4 right-4 bg-white rounded-3xl p-5 shadow-xl border border-neutral-100">
       {state.status === "running" ? (
         <>
           <View className="flex-row items-center gap-3 mb-2">

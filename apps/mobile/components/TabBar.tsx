@@ -8,7 +8,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps): R
 
   return (
     <View
-      className="flex-row bg-white border-t border-neutral-100 absolute bottom-0 w-full"
+      className="flex-row bg-white border-t border-neutral-100"
       style={{
         paddingBottom: insets.bottom,
         shadowColor: "#000",
