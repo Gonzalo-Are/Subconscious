@@ -17,7 +17,7 @@ describe("Upcoming Bills Logic", () => {
     expect(getUpcomingBills([])).toEqual([]);
   });
 
-  test("sorts bills by soonest first", () => {
+  test("sorts bills by soonest first (within window)", () => {
     const subs = [
       {
         id: "1",
@@ -48,12 +48,12 @@ describe("Upcoming Bills Logic", () => {
       },
     ];
 
-    const result = getUpcomingBills(subs);
+    const result = getUpcomingBills(subs, 60);
 
     expect(result.map((s) => s.name)).toEqual(["A", "B", "C"]);
   });
 
-  test("returns only first 3 bills", () => {
+  test("returns all bills within the 7-day window", () => {
     const subs = [
       {
         id: "1",
@@ -95,6 +95,6 @@ describe("Upcoming Bills Logic", () => {
 
     const result = getUpcomingBills(subs);
 
-    expect(result.length).toBe(3);
+    expect(result.length).toBe(4);
   });
 });

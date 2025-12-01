@@ -1,3 +1,4 @@
+import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { formatAmountCents } from "@/lib/money";
 import { getUpcomingBills } from "@/lib/subscriptions";
@@ -11,6 +12,7 @@ import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 export default function HomeScreen(): React.ReactElement {
   const router = useRouter();
   const { subscriptions, budgetCents } = useSubscriptions();
+  const { daysBefore } = useNotificationSettings();
 
   const currentMonthSpend = useMemo(() => {
     const today = new Date();
@@ -54,8 +56,8 @@ export default function HomeScreen(): React.ReactElement {
   }, [currentMonthSpend, subscriptions]);
 
   const upcomingBills = useMemo(() => {
-    return getUpcomingBills(subscriptions);
-  }, [subscriptions]);
+    return getUpcomingBills(subscriptions, daysBefore);
+  }, [subscriptions, daysBefore]);
 
   function handleAddPress(): void {
     router.push("/(tabs)/search");

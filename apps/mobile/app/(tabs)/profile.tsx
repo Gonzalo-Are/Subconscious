@@ -1,7 +1,6 @@
-import { AppAccountSchema } from "@/components/jazz/schema";
-import { useAccount } from "@/components/jazz/useAccount";
 import ChangeEmailModal from "@/components/profile/ChangeEmailModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
+import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { useClerk, useUser } from "@clerk/clerk-expo";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import type React from "react";
@@ -12,38 +11,28 @@ export default function ProfileScreen(): React.ReactElement {
   const { user } = useUser();
   const { signOut } = useClerk();
 
-  // jazz - notification settings
-  const me = useAccount(AppAccountSchema, {
-    resolve: { root: { notificationSettings: true } },
-  });
-
-  const notificationSettings = me.$isLoaded ? me.root.notificationSettings : null;
-  const notificationsEnabled = !!notificationSettings?.enabled;
-  const daysBefore = notificationSettings?.daysBefore ?? 3;
+  // notification settings
+  const {
+    isEnabled: notificationsEnabled,
+    daysBefore,
+    setEnabled: setNotificationsEnabled,
+    setDaysBefore: setDaysBeforeValue,
+  } = useNotificationSettings();
 
   const [localDays, setLocalDays] = useState<string>(daysBefore.toString());
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
 
-  const setNotificationsEnabled = (v: boolean): void => {
-    if (!me.$isLoaded) return;
-    const next = { enabled: v, daysBefore };
-    me.root.$jazz.set("notificationSettings", next);
-  };
-
-  const setDaysBeforeValue = (v: number): void => {
-    if (!me.$isLoaded) return;
-    const next = { enabled: notificationsEnabled, daysBefore: v };
-    me.root.$jazz.set("notificationSettings", next);
-  };
-
-  const handleDaysChange = (text: string) => {
+  function handleDaysChange(text: string): void {
     setLocalDays(text);
-    const num = Number(text);
-    if (!Number.isNaN(num) && num >= 0) {
-      setDaysBeforeValue(num);
+
+    const parsedValue = Number(text);
+    const isValidNumber = !Number.isNaN(parsedValue) && parsedValue >= 0;
+
+    if (isValidNumber) {
+      setDaysBeforeValue(parsedValue);
     }
-  };
+  }
 
   if (!user) {
     return (
@@ -58,11 +47,6 @@ export default function ProfileScreen(): React.ReactElement {
 
   return (
     <ScrollView className="flex-1 bg-neutral-50 px-6 py-4">
-      {/* header */}
-      <View className="mb-8 mt-2">
-        <Text className="text-3xl font-bold text-neutral-900">Profile</Text>
-      </View>
-
       {/* user card */}
       <View className="bg-white rounded-3xl p-6 shadow-sm mb-6 flex-row items-center gap-4">
         <View className="w-16 h-16 rounded-full bg-primary-100 items-center justify-center overflow-hidden">
