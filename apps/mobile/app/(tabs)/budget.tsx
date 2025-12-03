@@ -1,5 +1,4 @@
 import { SubscriptionItem } from "@/components/SubscriptionItem";
-import { AlertsIcon } from "@/components/ui/NotificationIcons";
 import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { type UpcomingBill, getUpcomingBills } from "@/lib/subscriptions";
@@ -9,12 +8,6 @@ import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 
-interface AlertItem {
-  name: string;
-  diffDays: number;
-  amount: number;
-}
-
 const BUDGET_WARNING_THRESHOLD = 80; // percent
 const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -22,17 +15,6 @@ function calculateDaysUntilCharge(nextChargeDate: Date): number {
   const today = new Date();
   const differenceMs = nextChargeDate.getTime() - today.getTime();
   return Math.ceil(differenceMs / MILLISECONDS_PER_DAY);
-}
-
-function buildAlertItem(subscription: UpcomingBill): AlertItem {
-  const diffDays = calculateDaysUntilCharge(subscription.nextChargeDate);
-  const amountDollars = subscription.amountCents / 100;
-
-  return {
-    name: subscription.name,
-    diffDays,
-    amount: amountDollars,
-  };
 }
 
 function getProgressBarColorClass(percentUsed: number): string {
@@ -62,12 +44,10 @@ function getWarningMessage(percentUsed: number): string {
 
 export default function BudgetScreen(): React.ReactElement {
   const { subscriptions, budgetCents, isLoaded, account } = useSubscriptions();
-  const { isEnabled: isNotificationsEnabled, daysBefore } = useNotificationSettings();
+  const { daysBefore } = useNotificationSettings();
 
   // state
   const [inputBudget, setInputBudget] = useState<string>((budgetCents / 100).toString());
-  const [isAlertsModalOpen, setIsAlertsModalOpen] = useState<boolean>(false);
-  const [dismissedAlertNames, setDismissedAlertNames] = useState<string[]>([]);
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
   const [paidBills, setPaidBills] = useState<Record<string, boolean>>({});
 
@@ -82,35 +62,6 @@ export default function BudgetScreen(): React.ReactElement {
     (): UpcomingBill[] => getUpcomingBills(subscriptions, daysBefore),
     [subscriptions, daysBefore],
   );
-
-  // build alerts list
-  const alerts = useMemo((): AlertItem[] => {
-    if (!isNotificationsEnabled) {
-      return [];
-    }
-
-    const alertItems: AlertItem[] = [];
-
-    for (const subscription of upcomingBills) {
-      console.log(subscription.name, subscription.nextChargeDate);
-      const alertItem = buildAlertItem(subscription);
-      const isWithinAlertWindow = alertItem.diffDays >= 0 && alertItem.diffDays <= daysBefore;
-      const isNotDismissed = !dismissedAlertNames.includes(alertItem.name);
-
-      if (isWithinAlertWindow && isNotDismissed) {
-        alertItems.push(alertItem);
-      }
-    }
-
-    return alertItems;
-  }, [isNotificationsEnabled, upcomingBills, daysBefore, dismissedAlertNames]);
-
-  // clear dismissed alerts when notifications are disabled
-  useEffect(() => {
-    if (!isNotificationsEnabled) {
-      setDismissedAlertNames([]);
-    }
-  }, [isNotificationsEnabled]);
 
   // sync input budget with stored value
   useEffect(() => {
@@ -137,18 +88,6 @@ export default function BudgetScreen(): React.ReactElement {
     if (isValidNumber && isLoaded) {
       account.root.$jazz.set("budgetCents", parsedValue * 100);
     }
-  }
-
-  function handleOpenAlertsModal(): void {
-    setIsAlertsModalOpen(true);
-  }
-
-  function handleCloseAlertsModal(): void {
-    setIsAlertsModalOpen(false);
-  }
-
-  function handleDismissAlert(alertName: string): void {
-    setDismissedAlertNames((previousNames) => [...previousNames, alertName]);
   }
 
   function handleToggleSubscriptionExpanded(subscriptionId: string): void {
@@ -181,20 +120,9 @@ export default function BudgetScreen(): React.ReactElement {
   const progressBarColorClass = getProgressBarColorClass(percentUsed);
   const warningMessage = getWarningMessage(percentUsed);
   const hasUpcomingBills = upcomingBills.length > 0;
-  const hasAlerts = alerts.length > 0;
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <TouchableOpacity onPress={handleOpenAlertsModal} style={{ marginRight: 16 }}>
-              <AlertsIcon count={alerts.length} color="#171717" />
-            </TouchableOpacity>
-          ),
-        }}
-      />
-
       <ScrollView className="flex-1 bg-neutral-50 px-4 pt-2">
         {/* budget card */}
         <View className="bg-white rounded-3xl p-6 shadow-sm mb-8 mt-6">
@@ -278,54 +206,6 @@ export default function BudgetScreen(): React.ReactElement {
             <Text className="text-neutral-400 text-center py-4">No upcoming bills</Text>
           )}
         </View>
-
-        {/* alerts modal */}
-        <Modal
-          visible={isAlertsModalOpen}
-          animationType="fade"
-          transparent
-          onRequestClose={handleCloseAlertsModal}
-        >
-          <View className="flex-1 justify-center items-center bg-black/50">
-            <View className="w-[85%] bg-white rounded-3xl p-6">
-              <Text className="text-xl font-bold text-neutral-900 mb-4">Alerts</Text>
-
-              {!isNotificationsEnabled && (
-                <Text className="text-neutral-500 mb-4">Notifications are turned off.</Text>
-              )}
-
-              {isNotificationsEnabled && !hasAlerts && (
-                <Text className="text-neutral-500 mb-4">No upcoming alerts.</Text>
-              )}
-
-              {isNotificationsEnabled &&
-                alerts.map((alertItem) => (
-                  <View key={alertItem.name} className="mb-4">
-                    <Text className="text-base font-semibold text-neutral-900">
-                      {alertItem.name}
-                    </Text>
-                    <Text className="text-sm text-neutral-500">
-                      Renews in {alertItem.diffDays} day{alertItem.diffDays !== 1 ? "s" : ""} · $
-                      {alertItem.amount.toFixed(2)}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => handleDismissAlert(alertItem.name)}
-                      className="mt-2 bg-neutral-100 self-start px-3 py-1.5 rounded-lg"
-                    >
-                      <Text className="text-neutral-900 text-xs font-medium">Dismiss</Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-
-              <TouchableOpacity
-                onPress={handleCloseAlertsModal}
-                className="mt-4 bg-primary-600 p-3 rounded-xl"
-              >
-                <Text className="text-white text-center font-semibold">Close</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
       </ScrollView>
     </>
   );

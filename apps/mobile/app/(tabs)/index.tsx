@@ -1,18 +1,47 @@
+import { AlertsIcon } from "@/components/ui/NotificationIcons";
 import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { useSubscriptions } from "@/hooks/useSubscriptions";
 import { formatAmountCents } from "@/lib/money";
 import { getUpcomingBills } from "@/lib/subscriptions";
+import type { UpcomingBill } from "@/lib/subscriptions";
 import { calculateMonthlySpend } from "@/lib/subscriptions/charges";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useRouter } from "expo-router";
+import { useNavigation } from "expo-router";
 import type React from "react";
-import { useMemo } from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+
+const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24;
+
+function calculateDaysUntilCharge(nextChargeDate: Date): number {
+  const today = new Date();
+  const differenceMs = nextChargeDate.getTime() - today.getTime();
+  return Math.ceil(differenceMs / MILLISECONDS_PER_DAY);
+}
+
+interface AlertItem {
+  name: string;
+  diffDays: number;
+  amount: number;
+}
+
+function buildAlertItem(subscription: UpcomingBill): AlertItem {
+  const diffDays = calculateDaysUntilCharge(subscription.nextChargeDate);
+  const amountDollars = subscription.amountCents / 100;
+
+  return {
+    name: subscription.name,
+    diffDays,
+    amount: amountDollars,
+  };
+}
 
 export default function HomeScreen(): React.ReactElement {
   const router = useRouter();
   const { subscriptions, budgetCents } = useSubscriptions();
-  const { daysBefore } = useNotificationSettings();
+  const { isEnabled: isNotificationsEnabled, daysBefore } = useNotificationSettings();
+  const navigation = useNavigation();
 
   const currentMonthSpend = useMemo(() => {
     const today = new Date();
@@ -59,6 +88,38 @@ export default function HomeScreen(): React.ReactElement {
     return getUpcomingBills(subscriptions, daysBefore);
   }, [subscriptions, daysBefore]);
 
+  const [isAlertsModalOpen, setIsAlertsModalOpen] = useState<boolean>(false);
+  const [dismissedAlertNames, setDismissedAlertNames] = useState<string[]>([]);
+
+  const alerts = useMemo((): AlertItem[] => {
+    if (!isNotificationsEnabled) {
+      return [];
+    }
+
+    const alertItems: AlertItem[] = [];
+
+    for (const subscription of upcomingBills) {
+      console.log(subscription.name, subscription.nextChargeDate);
+      const alertItem = buildAlertItem(subscription);
+      const isWithinAlertWindow = alertItem.diffDays >= 0 && alertItem.diffDays <= daysBefore;
+      const isNotDismissed = !dismissedAlertNames.includes(alertItem.name);
+
+      if (isWithinAlertWindow && isNotDismissed) {
+        alertItems.push(alertItem);
+      }
+    }
+
+    return alertItems;
+  }, [isNotificationsEnabled, upcomingBills, daysBefore, dismissedAlertNames]);
+
+  function handleCloseAlertsModal(): void {
+    setIsAlertsModalOpen(false);
+  }
+
+  function handleDismissAlert(alertName: string): void {
+    setDismissedAlertNames((previousNames) => [...previousNames, alertName]);
+  }
+
   function handleAddPress(): void {
     router.push("/(tabs)/search");
   }
@@ -75,6 +136,21 @@ export default function HomeScreen(): React.ReactElement {
     router.push("/(tabs)/budget");
   }
 
+  const handleOpenAlertsModal = useCallback(() => {
+    setIsAlertsModalOpen(true);
+  }, []);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity onPress={handleOpenAlertsModal} style={{ marginRight: 16 }}>
+          <AlertsIcon count={alerts.length} color="#171717" />
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation, handleOpenAlertsModal, alerts]);
+
+  const hasAlerts = alerts.length > 0;
   return (
     <ScrollView className="flex-1 bg-neutral-50 px-6 py-6">
       {/* header section */}
@@ -238,6 +314,50 @@ export default function HomeScreen(): React.ReactElement {
           )}
         </View>
       </View>
+      <Modal
+        visible={isAlertsModalOpen}
+        animationType="fade"
+        transparent
+        onRequestClose={handleCloseAlertsModal}
+      >
+        <View className="flex-1 justify-center items-center bg-black/50">
+          <View className="w-[85%] bg-white rounded-3xl p-6">
+            <Text className="text-xl font-bold text-neutral-900 mb-4">Alerts</Text>
+
+            {!isNotificationsEnabled && (
+              <Text className="text-neutral-500 mb-4">Notifications are turned off.</Text>
+            )}
+
+            {isNotificationsEnabled && !hasAlerts && (
+              <Text className="text-neutral-500 mb-4">No upcoming alerts.</Text>
+            )}
+
+            {isNotificationsEnabled &&
+              alerts.map((alertItem) => (
+                <View key={alertItem.name} className="mb-4">
+                  <Text className="text-base font-semibold text-neutral-900">{alertItem.name}</Text>
+                  <Text className="text-sm text-neutral-500">
+                    Renews in {alertItem.diffDays} day{alertItem.diffDays !== 1 ? "s" : ""} · $
+                    {alertItem.amount.toFixed(2)}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => handleDismissAlert(alertItem.name)}
+                    className="mt-2 bg-neutral-100 self-start px-3 py-1.5 rounded-lg"
+                  >
+                    <Text className="text-neutral-900 text-xs font-medium">Dismiss</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+
+            <TouchableOpacity
+              onPress={handleCloseAlertsModal}
+              className="mt-4 bg-primary-600 p-3 rounded-xl"
+            >
+              <Text className="text-white text-center font-semibold">Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
