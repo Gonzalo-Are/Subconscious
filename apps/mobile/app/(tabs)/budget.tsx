@@ -69,6 +69,7 @@ export default function BudgetScreen(): React.ReactElement {
   const [isAlertsModalOpen, setIsAlertsModalOpen] = useState<boolean>(false);
   const [dismissedAlertNames, setDismissedAlertNames] = useState<string[]>([]);
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
+  const [paidBills, setPaidBills] = useState<Record<string, boolean>>({});
 
   // derived values
   const spentCents = useMemo((): number => {
@@ -116,6 +117,16 @@ export default function BudgetScreen(): React.ReactElement {
     setInputBudget((budgetCents / 100).toString());
   }, [budgetCents]);
 
+  useEffect(() => {
+    if (!isLoaded || !account) return;
+
+    const root = account.root;
+    if (!root) return;
+
+    const stored = root.paidBills ?? {};
+    setPaidBills(stored);
+  }, [isLoaded, account]);
+
   // handlers
   function handleBudgetChange(text: string): void {
     setInputBudget(text);
@@ -148,6 +159,18 @@ export default function BudgetScreen(): React.ReactElement {
     } else {
       setExpandedSubscriptionId(subscriptionId);
     }
+  }
+
+  function handleMarkPaid(id: string): void {
+    if (!isLoaded || !account?.root) return;
+
+    const updated = {
+      ...(account.root.paidBills ?? {}),
+      [id]: true,
+    };
+
+    account.root.$jazz.set("paidBills", updated);
+    setPaidBills(updated);
   }
 
   // computed display values
@@ -217,14 +240,40 @@ export default function BudgetScreen(): React.ReactElement {
         <View className="gap-4 pb-10">
           <Text className="text-lg font-bold text-neutral-900">Upcoming Payments</Text>
           {hasUpcomingBills ? (
-            upcomingBills.map((subscription) => (
-              <SubscriptionItem
-                key={subscription.id}
-                subscription={subscription}
-                isExpanded={expandedSubscriptionId === subscription.id}
-                onPress={() => handleToggleSubscriptionExpanded(subscription.id)}
-              />
-            ))
+            upcomingBills.map((subscription) => {
+              const isPaid = paidBills?.[subscription.id] === true;
+
+              return (
+                <View
+                  key={subscription.id}
+                  className="flex-row justify-between items-center bg-white rounded-2xl p-4 shadow-sm"
+                >
+                  <TouchableOpacity
+                    className="flex-1"
+                    onPress={() => handleToggleSubscriptionExpanded(subscription.id)}
+                  >
+                    <SubscriptionItem
+                      subscription={subscription}
+                      isExpanded={expandedSubscriptionId === subscription.id}
+                      onPress={() => handleToggleSubscriptionExpanded(subscription.id)}
+                    />
+                  </TouchableOpacity>
+
+                  {!isPaid ? (
+                    <TouchableOpacity
+                      onPress={() => handleMarkPaid(subscription.id)}
+                      className="ml-3 bg-primary-600 px-3 py-1.5 rounded-lg"
+                    >
+                      <Text className="text-white font-medium text-sm">Paid</Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <View className="ml-3 bg-neutral-200 px-3 py-1.5 rounded-lg">
+                      <Text className="text-neutral-600 font-medium text-sm">Paid ✓</Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })
           ) : (
             <Text className="text-neutral-400 text-center py-4">No upcoming bills</Text>
           )}

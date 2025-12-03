@@ -9,6 +9,7 @@ const AppRootSchema = co.map({
     enabled: z.boolean(),
     daysBefore: z.number().int().nonnegative(),
   }),
+  paidBills: z.record(z.string(), z.boolean()).optional(),
 });
 
 const AppProfileSchema = co.profile();
@@ -44,6 +45,9 @@ export const AppAccountSchema = co
       }
       if (!root.$jazz.has("notificationSettings")) {
         root.$jazz.set("notificationSettings", { enabled: false, daysBefore: 7 });
+      }
+      if (!root.$jazz.has("paidBills")) {
+        root.$jazz.set("paidBills", {});
       }
     }
   });
