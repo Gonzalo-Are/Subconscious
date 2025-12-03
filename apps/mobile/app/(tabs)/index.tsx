@@ -112,6 +112,10 @@ export default function HomeScreen(): React.ReactElement {
     return alertItems;
   }, [isNotificationsEnabled, upcomingBills, daysBefore, dismissedAlertNames]);
 
+  const handleOpenAlertsModal = useCallback(() => {
+    setIsAlertsModalOpen(true);
+  }, []);
+
   function handleCloseAlertsModal(): void {
     setIsAlertsModalOpen(false);
   }
@@ -135,10 +139,6 @@ export default function HomeScreen(): React.ReactElement {
   function handleBudgetPress(): void {
     router.push("/(tabs)/budget");
   }
-
-  const handleOpenAlertsModal = useCallback(() => {
-    setIsAlertsModalOpen(true);
-  }, []);
 
   useLayoutEffect(() => {
     navigation.setOptions({
